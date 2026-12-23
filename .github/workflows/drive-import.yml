@@ -1,0 +1,51 @@
+name: Drive import (one-off staging)
+
+# One-off helper: download the owner's public Google Drive folder
+# "ФОТО БОКАЛЫ" (1VHmYbrnevxXesSzJeNao33v_3dTgtAbg) into drive-import/
+# and commit the raw files to this branch for local placement.
+# Manual dispatch only; delete this file once the import is placed.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install gdown
+        run: python3 -m pip install --quiet gdown
+
+      - name: Download Drive folder
+        run: |
+          mkdir -p drive-import
+          gdown --folder --remaining-ok \
+            "https://drive.google.com/drive/folders/1VHmYbrnevxXesSzJeNao33v_3dTgtAbg" \
+            -O drive-import || true
+          echo "--- downloaded files ---"
+          find drive-import -type f | sort
+          find drive-import -type f -exec ls -lh {} \;
+          python3 - <<'PY'
+          from pathlib import Path
+          files = sorted(p for p in Path("drive-import").rglob("*") if p.is_file())
+          print(f"TOTAL_FILES={len(files)}")
+          for p in files:
+              print(p.name, p.stat().st_size)
+          PY
+
+      - name: Commit staging files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add drive-import
+          if git diff --cached --quiet; then
+            echo "No files downloaded; nothing to commit."
+            find drive-import -type f | sort
+            exit 1
+          fi
+          git commit -m "chore: stage source images from Google Drive (drive-import)"
+          git push origin "HEAD:${{ github.ref_name }}"
