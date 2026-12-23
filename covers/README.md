@@ -8,10 +8,10 @@
 
 | Папка | Слайд на главной |
 | --- | --- |
-| [`hero-levitating-martini/`](./hero-levitating-martini/) | Levitating Martini |
-| [`hero-etched-highball/`](./hero-etched-highball/) | Etched Highball |
-| [`hero-champagne-saucer/`](./hero-champagne-saucer/) | Champagne Saucer |
 | [`hero-levitating-super-pony/`](./hero-levitating-super-pony/) | Levitating Super Pony |
+| [`hero-bellini-baby/`](./hero-bellini-baby/) | Bellini Baby |
+| [`hero-bullet-chalet-glass/`](./hero-bullet-chalet-glass/) | Bullet Chalet Glass |
+| [`hero-shorties-modern-margo/`](./hero-shorties-modern-margo/) | Shorties Modern Margo |
 
 ## 2. Обложки категорий на главной («Six ways to serve»)
 

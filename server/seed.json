@@ -4,10 +4,10 @@
   "settings": {
     "brand": "Cocktail Embassy",
     "tagline": "Hand-blown glassware for the modern bar.",
-    "announcement": "Trade catalogue · 53 pieces · prices in AED · worldwide delivery",
+    "announcement": "Trade catalogue · 43 pieces · prices in AED · worldwide delivery",
     "ticker": [
       "Worldwide delivery from Dubai",
-      "53 pieces · six categories",
+      "43 pieces · six categories",
       "Trade prices in AED",
       "bartending.solution.uae@gmail.com",
       "+971 56 238 8262",
@@ -26,36 +26,6 @@
     "requestNote": "No online payment — submit a request and our team confirms availability, shipping and final invoicing within one business day.",
     "hero": [
       {
-        "productSlug": "levitating-martini",
-        "kicker": "The Levitating Series",
-        "title": "Levitating",
-        "copy": "Hand-blown crystal that defies gravity. Ultra-light, perfectly balanced, unforgettable in the hand.",
-        "name": "Levitating Martini",
-        "subtitle": "Hand-Blown Crystal",
-        "cover": "covers/hero-levitating-martini/cover.webp",
-        "portraitCover": "covers/hero-levitating-martini/portrait.webp"
-      },
-      {
-        "productSlug": "etched-highball",
-        "kicker": "Etched Editions",
-        "title": "Etched",
-        "copy": "A slender highball with a hand-etched constellation. Built for long, cold, precise serves.",
-        "name": "Etched Highball",
-        "subtitle": "Etched Edition",
-        "cover": "covers/hero-etched-highball/cover.webp",
-        "portraitCover": "covers/hero-etched-highball/portrait.webp"
-      },
-      {
-        "productSlug": "champagne-saucer",
-        "kicker": "Noir Series",
-        "title": "Noir",
-        "copy": "A wide, shallow bowl tuned for aroma. The silhouette that started the Embassy.",
-        "name": "Champagne Saucer",
-        "subtitle": "Wide Bowl Saucer",
-        "cover": "covers/hero-champagne-saucer/cover.webp",
-        "portraitCover": "covers/hero-champagne-saucer/portrait.webp"
-      },
-      {
         "productSlug": "levitating-super-pony",
         "kicker": "The Levitating Series",
         "title": "Super Pony",
@@ -64,6 +34,36 @@
         "subtitle": "Levitating",
         "cover": "covers/hero-levitating-super-pony/cover.webp",
         "portraitCover": "covers/hero-levitating-super-pony/portrait.webp"
+      },
+      {
+        "productSlug": "bellini-baby",
+        "kicker": "New Series",
+        "title": "Bellini Baby",
+        "copy": "An elongated tulip bowl on a long pulled stem — wine service, sized down.",
+        "name": "Bellini Baby",
+        "subtitle": "Hand-Blown Crystal · Wine Goblet",
+        "cover": "covers/hero-bellini-baby/cover.webp",
+        "portraitCover": "covers/hero-bellini-baby/portrait.webp"
+      },
+      {
+        "productSlug": "bullet-chalet-glass",
+        "kicker": "Bullet Series",
+        "title": "Chalet",
+        "copy": "A wide coupe on a long stem, weighted at the base for a low centre of gravity.",
+        "name": "Bullet Chalet Glass",
+        "subtitle": "Bullet · 210 ml",
+        "cover": "covers/hero-bullet-chalet-glass/cover.webp",
+        "portraitCover": "covers/hero-bullet-chalet-glass/portrait.webp"
+      },
+      {
+        "productSlug": "shorties-modern-margo",
+        "kicker": "Shorties",
+        "title": "Modern Margo",
+        "copy": "A stepped margarita bowl in miniature format, from the Shorties series.",
+        "name": "Shorties Modern Margo",
+        "subtitle": "Shorties · 200 ml",
+        "cover": "covers/hero-shorties-modern-margo/cover.webp",
+        "portraitCover": "covers/hero-shorties-modern-margo/portrait.webp"
       }
     ],
     "contacts": {
@@ -170,88 +170,6 @@
   ],
   "products": [
     {
-      "slug": "levitating-martini",
-      "name": "Levitating Martini",
-      "subtitle": "Hand-Blown Crystal · 210 ml",
-      "categorySlug": "cocktail",
-      "price": 42,
-      "priceUsd": null,
-      "volume": "210 ml",
-      "images": [
-        "glasses/levitating-martini/photo.webp"
-      ],
-      "description": "An ultra-delicate, elongated martini glass designed for minimal elegance. The pulled stem replicates classic proportions while keeping the piece almost weightless in the hand.",
-      "specs": {
-        "Capacity": "210 ml",
-        "Material": "Lead-free hand-blown crystal",
-        "Height": "185 mm",
-        "Care": "Hand wash",
-        "Origin": "Hand-blown in China",
-        "Code": "AG0005"
-      },
-      "badge": "Signature",
-      "featured": true,
-      "id": "p01",
-      "sort": 1,
-      "comingSoon": false,
-      "inStock": true
-    },
-    {
-      "slug": "champagne-saucer",
-      "name": "Champagne Saucer",
-      "subtitle": "Wide Bowl Saucer · 250 ml",
-      "categorySlug": "wine",
-      "price": 32,
-      "priceUsd": null,
-      "volume": "250 ml",
-      "images": [
-        "glasses/champagne-saucer/photo.webp"
-      ],
-      "description": "The classic saucer, re-proportioned for aroma. A wide surface and thin rim make it the glass we reach for at the end of the night.",
-      "specs": {
-        "Capacity": "250 ml",
-        "Material": "Hand-blown crystal",
-        "Height": "110 mm",
-        "Care": "Hand wash",
-        "Packing": "6 per case",
-        "Origin": "Hand-blown in China",
-        "Code": "AG0007"
-      },
-      "featured": false,
-      "id": "p02",
-      "sort": 2,
-      "comingSoon": false,
-      "inStock": true
-    },
-    {
-      "slug": "stemmed-tumbler",
-      "name": "Stemmed Tumbler",
-      "subtitle": "Footed Tumbler · 330 ml",
-      "categorySlug": "rocks",
-      "price": 36,
-      "priceUsd": null,
-      "volume": "330 ml",
-      "images": [
-        "glasses/stemmed-tumbler/photo.webp"
-      ],
-      "description": "A tumbler lifted onto a low foot — the silhouette of a wine glass with the ease of a rocks. Our quiet favourite.",
-      "specs": {
-        "Capacity": "330 ml",
-        "Material": "Hand-blown crystal",
-        "Height": "120 mm",
-        "Care": "Hand wash",
-        "Packing": "6 per case",
-        "Origin": "Hand-blown in China",
-        "Code": "AG0014"
-      },
-      "badge": "New",
-      "featured": false,
-      "id": "p03",
-      "sort": 3,
-      "comingSoon": false,
-      "inStock": true
-    },
-    {
       "slug": "levitating-super-pony",
       "cod": "AG0020",
       "name": "Levitating Super Pony",
@@ -275,8 +193,8 @@
       },
       "badge": "New",
       "featured": true,
-      "id": "p04",
-      "sort": 4,
+      "id": "p01",
+      "sort": 1,
       "comingSoon": false,
       "inStock": true
     },
@@ -303,8 +221,8 @@
         "Origin": "Hand-blown in China"
       },
       "featured": false,
-      "id": "p05",
-      "sort": 5,
+      "id": "p02",
+      "sort": 2,
       "comingSoon": false,
       "inStock": true
     },
@@ -331,197 +249,8 @@
         "Origin": "Hand-blown in China"
       },
       "featured": false,
-      "id": "p06",
-      "sort": 6,
-      "comingSoon": false,
-      "inStock": true
-    },
-    {
-      "slug": "saucer-coupe",
-      "name": "Saucer Coupe",
-      "subtitle": "Double-Wall Coupe · 220 ml",
-      "categorySlug": "wine",
-      "price": 34,
-      "priceUsd": null,
-      "volume": "220 ml",
-      "images": [
-        "glasses/saucer-coupe/photo.webp"
-      ],
-      "description": "A stepped coupe with an inner volume ring so the bowl reads fuller than it is. Tuned for champagne, sours and clarified milk punches.",
-      "specs": {
-        "Capacity": "220 ml",
-        "Material": "Hand-blown crystal",
-        "Height": "135 mm",
-        "Care": "Hand wash",
-        "Packing": "6 per case",
-        "Origin": "Hand-blown in China",
-        "Code": "AG0028"
-      },
-      "featured": true,
-      "id": "p07",
-      "sort": 7,
-      "comingSoon": false,
-      "inStock": true
-    },
-    {
-      "slug": "embassy-goblet",
-      "name": "Embassy Goblet",
-      "subtitle": "Burgundy Goblet · 400 ml",
-      "categorySlug": "wine",
-      "price": 38,
-      "priceUsd": null,
-      "volume": "400 ml",
-      "images": [
-        "glasses/embassy-goblet/IMG_1747.jpeg"
-      ],
-      "description": "A generous all-purpose goblet with a slim shoulder and a wide, stable foot. Our most requested piece for wine service and large-format stirred drinks.",
-      "specs": {
-        "Capacity": "400 ml",
-        "Material": "Hand-blown crystal",
-        "Height": "150 mm",
-        "Care": "Hand wash",
-        "Packing": "6 per case",
-        "Origin": "Hand-blown in China",
-        "Code": "AG0029"
-      },
-      "featured": false,
-      "id": "p08",
-      "sort": 8,
-      "comingSoon": false,
-      "inStock": true
-    },
-    {
-      "slug": "etched-highball",
-      "name": "Etched Highball",
-      "subtitle": "Etched Edition · 350 ml",
-      "categorySlug": "highball",
-      "price": 28,
-      "priceUsd": null,
-      "volume": "350 ml",
-      "images": [
-        "glasses/etched-highball/photo.webp"
-      ],
-      "description": "A tall, slender highball decorated with a hand-etched constellation. Keeps carbonation alive and reads beautifully under bar light.",
-      "specs": {
-        "Capacity": "350 ml",
-        "Material": "Etched crystal",
-        "Height": "155 mm",
-        "Care": "Hand wash",
-        "Packing": "6 per case",
-        "Origin": "Hand-blown in China",
-        "Code": "AG0030"
-      },
-      "badge": "Etched",
-      "featured": false,
-      "id": "p09",
-      "sort": 9,
-      "comingSoon": false,
-      "inStock": true
-    },
-    {
-      "slug": "column-tumbler",
-      "name": "Column Tumbler",
-      "subtitle": "Etched Column · 300 ml",
-      "categorySlug": "rocks",
-      "price": 28,
-      "priceUsd": null,
-      "volume": "300 ml",
-      "images": [
-        "glasses/column-tumbler/photo.webp"
-      ],
-      "description": "A clean cylinder with a hand-etched chevron. Designed to disappear into the table and hold the light.",
-      "specs": {
-        "Capacity": "300 ml",
-        "Material": "Etched crystal",
-        "Height": "100 mm",
-        "Care": "Hand wash",
-        "Packing": "6 per case",
-        "Origin": "Hand-blown in China",
-        "Code": "AG0031"
-      },
-      "featured": false,
-      "id": "p10",
-      "sort": 10,
-      "comingSoon": false,
-      "inStock": true
-    },
-    {
-      "slug": "basalt-rocks",
-      "name": "Basalt Rocks",
-      "subtitle": "Heavy Base Rocks · 320 ml",
-      "categorySlug": "rocks",
-      "price": 30,
-      "priceUsd": null,
-      "volume": "320 ml",
-      "images": [
-        "glasses/basalt-rocks/photo.webp"
-      ],
-      "description": "A thick-bottomed rocks glass with a straight wall and a hint of weight. Built for spirit-forward serves and slow ice.",
-      "specs": {
-        "Capacity": "320 ml",
-        "Material": "Pressed crystal",
-        "Height": "95 mm",
-        "Care": "Dishwasher safe",
-        "Packing": "6 per case",
-        "Origin": "Hand-blown in China",
-        "Code": "AG0032"
-      },
-      "featured": true,
-      "id": "p11",
-      "sort": 11,
-      "comingSoon": false,
-      "inStock": true
-    },
-    {
-      "slug": "slope-tumbler",
-      "name": "Slope Tumbler",
-      "subtitle": "Stacking Tumbler · 300 ml",
-      "categorySlug": "rocks",
-      "price": 26,
-      "priceUsd": null,
-      "volume": "300 ml",
-      "images": [
-        "glasses/slope-tumbler/photo.webp"
-      ],
-      "description": "A taper that stacks in the cupboard and reads clean on the table. The everyday workhorse of the Embassy range.",
-      "specs": {
-        "Capacity": "300 ml",
-        "Material": "Pressed crystal",
-        "Height": "100 mm",
-        "Care": "Dishwasher safe",
-        "Packing": "6 per case",
-        "Origin": "Hand-blown in China",
-        "Code": "AG0033"
-      },
-      "featured": false,
-      "id": "p12",
-      "sort": 12,
-      "comingSoon": false,
-      "inStock": true
-    },
-    {
-      "slug": "cylinder-hurricane",
-      "name": "Cylinder Hurricane",
-      "subtitle": "Candle Hurricane · 380 ml",
-      "categorySlug": "highball",
-      "price": 34,
-      "priceUsd": null,
-      "volume": "380 ml",
-      "images": [
-        "glasses/cylinder-hurricane/photo.webp"
-      ],
-      "description": "A straight-sided hurricane that holds a pillar candle or a tall floral centre. Blown thick at the foot so it stands level.",
-      "specs": {
-        "Capacity": "380 ml",
-        "Material": "Hand-blown crystal",
-        "Height": "170 mm",
-        "Care": "Hand wash",
-        "Origin": "Hand-blown in China",
-        "Code": "AG0034"
-      },
-      "featured": false,
-      "id": "p13",
-      "sort": 13,
+      "id": "p03",
+      "sort": 3,
       "comingSoon": false,
       "inStock": true
     },
@@ -548,36 +277,8 @@
         "Origin": "Hand-blown in China"
       },
       "comingSoon": false,
-      "id": "p14",
-      "sort": 14,
-      "featured": false,
-      "inStock": true
-    },
-    {
-      "slug": "retro-asia-rocks-glass",
-      "cod": "AG0016",
-      "name": "Retro Asia Rocks Glass",
-      "subtitle": "Retro Asia · 270 ml",
-      "categorySlug": "rocks",
-      "price": 25,
-      "priceUsd": 6.8,
-      "volume": "270 ml",
-      "images": [
-        "glasses/retro-asia-rocks-glass/photo.webp"
-      ],
-      "description": "The house classic: fine walls, a straight taper and a foot that finds the table by itself.",
-      "specs": {
-        "Capacity": "270 ml",
-        "Material": "Lead-free crystal",
-        "Craft": "Hand blowing",
-        "Height": "80 mm",
-        "Diameter": "73 mm",
-        "Code": "AG0016",
-        "Origin": "Hand-blown in China"
-      },
-      "comingSoon": false,
-      "id": "p15",
-      "sort": 15,
+      "id": "p04",
+      "sort": 4,
       "featured": false,
       "inStock": true
     },
@@ -604,64 +305,8 @@
         "Origin": "Hand-blown in China"
       },
       "comingSoon": false,
-      "id": "p16",
-      "sort": 16,
-      "featured": false,
-      "inStock": true
-    },
-    {
-      "slug": "retro-asia-shot-glass",
-      "cod": "AG0018",
-      "name": "Retro Asia Shot Glass",
-      "subtitle": "Retro Asia · 60 ml",
-      "categorySlug": "cocktail",
-      "price": 10,
-      "priceUsd": 2.8,
-      "volume": "60 ml",
-      "images": [
-        "glasses/retro-asia-shot-glass/photo.webp"
-      ],
-      "description": "The house classic: fine walls, a straight taper and a foot that finds the table by itself.",
-      "specs": {
-        "Capacity": "60 ml",
-        "Material": "Lead-free crystal",
-        "Craft": "Hand blowing",
-        "Height": "73 mm",
-        "Diameter": "30 mm",
-        "Code": "AG0018",
-        "Origin": "Hand-blown in China"
-      },
-      "comingSoon": false,
-      "id": "p17",
-      "sort": 17,
-      "featured": false,
-      "inStock": true
-    },
-    {
-      "slug": "retro-asia-engraved-cocktail-glass",
-      "cod": "AG0011",
-      "name": "Retro Asia Engraved Cocktail Glass",
-      "subtitle": "Retro Asia Engraved · 140 ml",
-      "categorySlug": "cocktail",
-      "price": 35,
-      "priceUsd": 10.9,
-      "volume": "140 ml",
-      "images": [
-        "glasses/retro-asia-engraved-cocktail-glass/photo.webp"
-      ],
-      "description": "Retro Asia, engraved by hand — the dots read as frost under bar light.",
-      "specs": {
-        "Capacity": "140 ml",
-        "Material": "Lead-free crystal, engraved",
-        "Craft": "Hand blowing",
-        "Height": "115 mm",
-        "Diameter": "73 mm",
-        "Code": "AG0011",
-        "Origin": "Hand-blown in China"
-      },
-      "comingSoon": false,
-      "id": "p18",
-      "sort": 18,
+      "id": "p05",
+      "sort": 5,
       "featured": false,
       "inStock": true
     },
@@ -688,8 +333,8 @@
         "Origin": "Hand-blown in China"
       },
       "comingSoon": false,
-      "id": "p19",
-      "sort": 19,
+      "id": "p06",
+      "sort": 6,
       "featured": false,
       "inStock": true
     },
@@ -716,8 +361,8 @@
         "Origin": "Hand-blown in China"
       },
       "comingSoon": false,
-      "id": "p20",
-      "sort": 20,
+      "id": "p07",
+      "sort": 7,
       "featured": false,
       "inStock": true
     },
@@ -744,8 +389,8 @@
         "Origin": "Hand-blown in China"
       },
       "comingSoon": false,
-      "id": "p21",
-      "sort": 21,
+      "id": "p08",
+      "sort": 8,
       "featured": false,
       "inStock": true
     },
@@ -772,8 +417,8 @@
         "Origin": "Hand-blown in China"
       },
       "comingSoon": false,
-      "id": "p22",
-      "sort": 22,
+      "id": "p09",
+      "sort": 9,
       "featured": false,
       "inStock": true
     },
@@ -800,8 +445,8 @@
         "Origin": "Hand-blown in China"
       },
       "comingSoon": false,
-      "id": "p23",
-      "sort": 23,
+      "id": "p10",
+      "sort": 10,
       "featured": false,
       "inStock": true
     },
@@ -828,8 +473,8 @@
         "Origin": "Hand-blown in China"
       },
       "comingSoon": false,
-      "id": "p24",
-      "sort": 24,
+      "id": "p11",
+      "sort": 11,
       "featured": false,
       "inStock": true
     },
@@ -856,8 +501,8 @@
         "Origin": "Hand-blown in China"
       },
       "comingSoon": false,
-      "id": "p25",
-      "sort": 25,
+      "id": "p12",
+      "sort": 12,
       "featured": false,
       "inStock": true
     },
@@ -884,8 +529,8 @@
         "Origin": "Hand-blown in China"
       },
       "comingSoon": false,
-      "id": "p26",
-      "sort": 26,
+      "id": "p13",
+      "sort": 13,
       "featured": false,
       "inStock": true
     },
@@ -912,36 +557,8 @@
         "Origin": "Hand-blown in China"
       },
       "comingSoon": false,
-      "id": "p27",
-      "sort": 27,
-      "featured": false,
-      "inStock": true
-    },
-    {
-      "slug": "replicate-rocks-glass",
-      "cod": "AG0004",
-      "name": "Replicate Rocks Glass",
-      "subtitle": "Replicate · 330 ml",
-      "categorySlug": "rocks",
-      "price": 28,
-      "priceUsd": 8.0,
-      "volume": "330 ml",
-      "images": [
-        "glasses/replicate-rocks-glass/photo.webp"
-      ],
-      "description": "Borosilicate, blown thin and left raw. Light and nearly unbreakable in service.",
-      "specs": {
-        "Capacity": "330 ml",
-        "Material": "Borosilicate",
-        "Craft": "Hand blowing",
-        "Height": "80 mm",
-        "Diameter": "75 mm",
-        "Code": "AG0004",
-        "Origin": "Hand-blown in China"
-      },
-      "comingSoon": false,
-      "id": "p28",
-      "sort": 28,
+      "id": "p14",
+      "sort": 14,
       "featured": false,
       "inStock": true
     },
@@ -966,8 +583,8 @@
         "Origin": "Hand-blown in China"
       },
       "comingSoon": false,
-      "id": "p29",
-      "sort": 29,
+      "id": "p15",
+      "sort": 15,
       "featured": false,
       "inStock": true
     },
@@ -992,8 +609,8 @@
         "Origin": "Hand-blown in China"
       },
       "comingSoon": false,
-      "id": "p30",
-      "sort": 30,
+      "id": "p16",
+      "sort": 16,
       "featured": false,
       "inStock": true
     },
@@ -1018,8 +635,8 @@
         "Origin": "Hand-blown in China"
       },
       "comingSoon": false,
-      "id": "p31",
-      "sort": 31,
+      "id": "p17",
+      "sort": 17,
       "featured": false,
       "inStock": true
     },
@@ -1044,63 +661,142 @@
         "Origin": "Hand-blown in China"
       },
       "comingSoon": false,
-      "id": "p32",
-      "sort": 32,
+      "id": "p18",
+      "sort": 18,
       "featured": false,
       "inStock": true
     },
     {
-      "slug": "teapot-teapot",
-      "cod": "AG0027",
-      "name": "Teapot",
-      "subtitle": "Teapot · 500 ml",
+      "slug": "bellini-baby",
+      "cod": "AG0035",
+      "name": "Bellini Baby",
+      "subtitle": "Hand-Blown Crystal · Wine Goblet",
       "categorySlug": "wine",
-      "price": 145,
-      "priceUsd": null,
-      "volume": "500 ml",
+      "price": 30,
+      "priceUsd": 8.2,
+      "volume": "",
       "images": [
-        "glasses/teapot-teapot/photo.webp"
+        "glasses/bellini-baby/photo.webp"
       ],
-      "description": "Crystal and wood, held by a magnetic system. In development — ask for the first series.",
+      "description": "A baby-format wine goblet: an elongated tulip bowl on a long pulled stem, made for aromatic serves without the weight of a full burgundy glass.",
       "specs": {
-        "Capacity": "500 ml",
-        "Material": "Crystal and wood, magnetic system",
-        "Code": "AG0027",
-        "Origin": "Hand-blown in China"
-      },
-      "comingSoon": true,
-      "id": "p33",
-      "sort": 33,
-      "featured": false,
-      "inStock": false
-    },
-    {
-      "slug": "two-sips-cocktail-glass",
-      "cod": "AG0019",
-      "name": "Two Sips Cocktail Glass",
-      "subtitle": "Two Sips · 85 ml",
-      "categorySlug": "cocktail",
-      "price": 0,
-      "priceUsd": null,
-      "volume": "85 ml",
-      "images": [
-        "glasses/two-sips-cocktail-glass/photo.webp"
-      ],
-      "description": "A two-sip cocktail glass. In development — ask for the first series.",
-      "specs": {
-        "Capacity": "85 ml",
         "Material": "Lead-free crystal",
         "Craft": "Hand blowing",
-        "Height": "150 mm",
-        "Diameter": "90 mm",
-        "Code": "AG0019",
+        "Code": "AG0035",
         "Origin": "Hand-blown in China"
       },
-      "comingSoon": true,
-      "id": "p34",
-      "sort": 34,
+      "badge": "New",
       "featured": false,
-      "inStock": false
+      "comingSoon": false,
+      "inStock": true,
+      "id": "p19",
+      "sort": 19
+    },
+    {
+      "slug": "tokyo-highball",
+      "cod": "AG0036",
+      "name": "Tokyo Highball",
+      "subtitle": "Hand-Blown Crystal · Tapered Highball",
+      "categorySlug": "highball",
+      "price": 25,
+      "priceUsd": 6.8,
+      "volume": "",
+      "images": [
+        "glasses/tokyo-highball/photo.webp",
+        "glasses/tokyo-highball/nov.webp"
+      ],
+      "description": "A tapered highball with a clean flare to the rim — long drinks and collins with plenty of room for ice.",
+      "specs": {
+        "Material": "Lead-free crystal",
+        "Craft": "Hand blowing",
+        "Code": "AG0036",
+        "Origin": "Hand-blown in China"
+      },
+      "badge": "New",
+      "featured": false,
+      "comingSoon": false,
+      "inStock": true,
+      "id": "p20",
+      "sort": 20
+    },
+    {
+      "slug": "tokyo-rocks",
+      "cod": "AG0037",
+      "name": "Tokyo Rocks",
+      "subtitle": "Hand-Blown Crystal · Tapered Rocks",
+      "categorySlug": "rocks",
+      "price": 25,
+      "priceUsd": 6.8,
+      "volume": "",
+      "images": [
+        "glasses/tokyo-rocks/photo.webp"
+      ],
+      "description": "The short sibling of the Tokyo highball: the same tapered wall, sized for rocks pours and neat serves.",
+      "specs": {
+        "Material": "Lead-free crystal",
+        "Craft": "Hand blowing",
+        "Code": "AG0037",
+        "Origin": "Hand-blown in China"
+      },
+      "badge": "New",
+      "featured": false,
+      "comingSoon": false,
+      "inStock": true,
+      "id": "p21",
+      "sort": 21
+    },
+    {
+      "slug": "the-usual-highball",
+      "cod": "AG0038",
+      "name": "The Usual Highball",
+      "subtitle": "Hand-Blown Crystal · Straight Highball",
+      "categorySlug": "highball",
+      "price": 25,
+      "priceUsd": 6.8,
+      "volume": "",
+      "images": [
+        "glasses/the-usual-highball/photo.webp"
+      ],
+      "description": "The usual highball, done properly: straight walls, a solid base and room for a long, cold serve.",
+      "specs": {
+        "Material": "Lead-free crystal",
+        "Craft": "Hand blowing",
+        "Code": "AG0038",
+        "Origin": "Hand-blown in China"
+      },
+      "badge": "New",
+      "featured": false,
+      "comingSoon": false,
+      "inStock": true,
+      "id": "p22",
+      "sort": 22
+    },
+    {
+      "slug": "the-usual-rocks",
+      "cod": "AG0039",
+      "name": "The Usual Rocks",
+      "subtitle": "Hand-Blown Crystal · Straight Rocks",
+      "categorySlug": "rocks",
+      "price": 25,
+      "priceUsd": 6.8,
+      "volume": "",
+      "images": [
+        "glasses/the-usual-rocks/photo.webp",
+        "glasses/the-usual-rocks/nov.webp"
+      ],
+      "description": "The usual rocks glass: straight walls and a weighted base for spirit-forward serves and slow ice.",
+      "specs": {
+        "Material": "Lead-free crystal",
+        "Craft": "Hand blowing",
+        "Code": "AG0039",
+        "Origin": "Hand-blown in China"
+      },
+      "badge": "New",
+      "featured": false,
+      "comingSoon": false,
+      "inStock": true,
+      "id": "p23",
+      "sort": 23
     },
     {
       "slug": "eco-straw-sugar-cane",
@@ -1112,8 +808,7 @@
       "priceUsd": null,
       "volume": "210 mm · ⌀ 5 mm",
       "images": [
-        "packaging/eco-straw-sugar-cane/photo.webp",
-        "packaging/eco-straw-sugar-cane/detail-open.png"
+        "packaging/eco-straw-sugar-cane/photo.webp"
       ],
       "description": "Plant-based drinking straws for high-volume service.",
       "specs": {
@@ -1123,8 +818,8 @@
         "Code": "ST0003",
         "Origin": "Hand-blown in China"
       },
-      "id": "p35",
-      "sort": 35,
+      "id": "p24",
+      "sort": 24,
       "featured": false,
       "comingSoon": false,
       "inStock": true
@@ -1139,8 +834,7 @@
       "priceUsd": null,
       "volume": "210 mm · ⌀ 5 mm",
       "images": [
-        "packaging/eco-straw-coffee/photo.webp",
-        "packaging/eco-straw-coffee/detail-closed.png"
+        "packaging/eco-straw-coffee/photo.webp"
       ],
       "description": "Plant-based drinking straws for high-volume service.",
       "specs": {
@@ -1150,8 +844,8 @@
         "Code": "ST0002",
         "Origin": "Hand-blown in China"
       },
-      "id": "p36",
-      "sort": 36,
+      "id": "p25",
+      "sort": 25,
       "featured": false,
       "comingSoon": false,
       "inStock": true
@@ -1174,8 +868,8 @@
         "Grade": "Food grade",
         "Code": "AC0003"
       },
-      "id": "p37",
-      "sort": 37,
+      "id": "p26",
+      "sort": 26,
       "featured": false,
       "comingSoon": false,
       "inStock": true
@@ -1198,8 +892,8 @@
         "Grade": "Food grade",
         "Code": "AC0001"
       },
-      "id": "p38",
-      "sort": 38,
+      "id": "p27",
+      "sort": 27,
       "featured": false,
       "comingSoon": false,
       "inStock": true
@@ -1222,8 +916,8 @@
         "Grade": "Food grade",
         "Code": "AC0005"
       },
-      "id": "p39",
-      "sort": 39,
+      "id": "p28",
+      "sort": 28,
       "featured": false,
       "comingSoon": false,
       "inStock": true
@@ -1246,8 +940,8 @@
         "Grade": "Food grade",
         "Code": "AC0002"
       },
-      "id": "p40",
-      "sort": 40,
+      "id": "p29",
+      "sort": 29,
       "featured": false,
       "comingSoon": false,
       "inStock": true
@@ -1270,8 +964,8 @@
         "Grade": "Food grade",
         "Code": "PC0001"
       },
-      "id": "p41",
-      "sort": 41,
+      "id": "p30",
+      "sort": 30,
       "featured": false,
       "comingSoon": false,
       "inStock": true
@@ -1294,8 +988,8 @@
         "Grade": "Food grade",
         "Code": "PC0002"
       },
-      "id": "p42",
-      "sort": 42,
+      "id": "p31",
+      "sort": 31,
       "featured": false,
       "comingSoon": false,
       "inStock": true
@@ -1318,8 +1012,8 @@
         "Grade": "Natural",
         "Code": "FE0001"
       },
-      "id": "p43",
-      "sort": 43,
+      "id": "p32",
+      "sort": 32,
       "featured": false,
       "comingSoon": false,
       "inStock": true
@@ -1342,8 +1036,8 @@
         "Grade": "Natural",
         "Code": "FE0002"
       },
-      "id": "p44",
-      "sort": 44,
+      "id": "p33",
+      "sort": 33,
       "featured": false,
       "comingSoon": false,
       "inStock": true
@@ -1366,8 +1060,8 @@
         "Grade": "Natural",
         "Code": "FE0003"
       },
-      "id": "p45",
-      "sort": 45,
+      "id": "p34",
+      "sort": 34,
       "featured": false,
       "comingSoon": false,
       "inStock": true
@@ -1390,8 +1084,8 @@
         "Grade": "Natural",
         "Code": "FE0004"
       },
-      "id": "p46",
-      "sort": 46,
+      "id": "p35",
+      "sort": 35,
       "featured": false,
       "comingSoon": false,
       "inStock": true
@@ -1414,8 +1108,8 @@
         "Grade": "Natural",
         "Code": "FE0005"
       },
-      "id": "p47",
-      "sort": 47,
+      "id": "p36",
+      "sort": 36,
       "featured": false,
       "comingSoon": false,
       "inStock": true
@@ -1438,8 +1132,8 @@
         "Grade": "Natural",
         "Code": "FE0006"
       },
-      "id": "p48",
-      "sort": 48,
+      "id": "p37",
+      "sort": 37,
       "featured": false,
       "comingSoon": false,
       "inStock": true
@@ -1462,8 +1156,8 @@
         "Grade": "Natural",
         "Code": "FE0007"
       },
-      "id": "p49",
-      "sort": 49,
+      "id": "p38",
+      "sort": 38,
       "featured": false,
       "comingSoon": false,
       "inStock": true
@@ -1486,8 +1180,8 @@
         "Grade": "Natural",
         "Code": "FE0008"
       },
-      "id": "p50",
-      "sort": 50,
+      "id": "p39",
+      "sort": 39,
       "featured": false,
       "comingSoon": false,
       "inStock": true
@@ -1510,8 +1204,8 @@
         "Grade": "Natural",
         "Code": "FE0009"
       },
-      "id": "p51",
-      "sort": 51,
+      "id": "p40",
+      "sort": 40,
       "featured": false,
       "comingSoon": false,
       "inStock": true
@@ -1534,8 +1228,8 @@
         "Grade": "Natural",
         "Code": "FE0010"
       },
-      "id": "p52",
-      "sort": 52,
+      "id": "p41",
+      "sort": 41,
       "featured": false,
       "comingSoon": false,
       "inStock": true
@@ -1558,11 +1252,36 @@
         "Grade": "Food grade",
         "Code": "AC0004"
       },
-      "id": "p53",
-      "sort": 53,
+      "id": "p42",
+      "sort": 42,
       "featured": false,
       "comingSoon": false,
       "inStock": true
+    },
+    {
+      "slug": "bentonit",
+      "cod": "PC0003",
+      "name": "Bentonit",
+      "subtitle": "Hydrocolloids · 1000 g · clarification",
+      "categorySlug": "acids",
+      "price": 300,
+      "priceUsd": null,
+      "volume": "1000 g · clarification",
+      "images": [
+        "packaging/bentonit/photo.webp"
+      ],
+      "description": "Enzymes and gelling agents for clarification and texture work.",
+      "specs": {
+        "Weight": "1000 g",
+        "Grade": "Food grade",
+        "Code": "PC0003"
+      },
+      "badge": "New",
+      "featured": false,
+      "comingSoon": false,
+      "inStock": true,
+      "id": "p43",
+      "sort": 43
     }
   ]
 }

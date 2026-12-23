@@ -6,6 +6,7 @@
 | --- | --- | --- | --- |
 | [`agar-agar/`](./agar-agar/) | Agar Agar | `PC0002` | `acids` |
 | [`ascorbic-acid/`](./ascorbic-acid/) | Ascorbic Acid | `AC0005` | `acids` |
+| [`bentonit/`](./bentonit/) | Bentonit | `PC0003` | `acids` |
 | [`citric-acid/`](./citric-acid/) | Citric Acid | `AC0001` | `acids` |
 | [`eco-straw-coffee/`](./eco-straw-coffee/) | Eco Straw · Coffee | `ST0002` | `acids` |
 | [`eco-straw-sugar-cane/`](./eco-straw-sugar-cane/) | Eco Straw · Sugar Cane | `ST0003` | `acids` |

@@ -35,10 +35,10 @@ export function cardMedia(product, sizes = "") {
    deep-black stage, so it blends into the page instead of sitting in a picture
    frame. No separate wide render can drift away from the product photography. */
 const HERO_PLATES = new Set([
-  "levitating-martini",
-  "etched-highball",
-  "champagne-saucer",
   "levitating-super-pony",
+  "bellini-baby",
+  "bullet-chalet-glass",
+  "shorties-modern-margo",
 ]);
 
 function heroScene(product) {
