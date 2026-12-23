@@ -7,6 +7,11 @@ name: Drive import (one-off staging)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - arena/8864d50c-talalay
+    paths:
+      - .github/workflows/drive-import.yml
 
 permissions:
   contents: write
