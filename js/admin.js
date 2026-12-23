@@ -266,7 +266,7 @@ function cloneContent(data) {
   return JSON.parse(
     JSON.stringify({
       settings: data.settings || {},
-      categories: data.categories || [],
+      collections: data.collections || [],
       products: data.products || [],
     })
   );
@@ -356,11 +356,11 @@ async function deleteProductOp(slug, data) {
   return saveLocalOverride(copy);
 }
 
-async function saveCategoryOp(existingSlug, payload, data) {
+async function saveCollectionOp(existingSlug, payload, data) {
   const cleanSlug = slugify(payload.slug || existingSlug || payload.name);
   const fullPayload = { ...payload, slug: cleanSlug };
   if (!isStatic()) {
-    await api(`/api/admin/categories/${encodeURIComponent(existingSlug || cleanSlug)}`, {
+    await api(`/api/admin/collections/${encodeURIComponent(existingSlug || cleanSlug)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(fullPayload),
@@ -369,29 +369,29 @@ async function saveCategoryOp(existingSlug, payload, data) {
   }
   const copy = cloneContent(data);
   if (existingSlug) {
-    const idx = copy.categories.findIndex((c) => c.slug === existingSlug);
-    if (idx >= 0) copy.categories[idx] = { ...copy.categories[idx], ...fullPayload };
-    else copy.categories.push(fullPayload);
+    const idx = copy.collections.findIndex((c) => c.slug === existingSlug);
+    if (idx >= 0) copy.collections[idx] = { ...copy.collections[idx], ...fullPayload };
+    else copy.collections.push(fullPayload);
     if (existingSlug !== cleanSlug) {
       copy.products.forEach((p) => {
-        if (p.categorySlug === existingSlug) p.categorySlug = cleanSlug;
+        if (p.collectionSlug === existingSlug) p.collectionSlug = cleanSlug;
       });
     }
   } else {
-    copy.categories.push(fullPayload);
+    copy.collections.push(fullPayload);
   }
   return saveLocalOverride(copy);
 }
 
-async function deleteCategoryOp(slug, data) {
+async function deleteCollectionOp(slug, data) {
   if (!isStatic()) {
-    await api(`/api/admin/categories/${encodeURIComponent(slug)}`, { method: "DELETE" });
+    await api(`/api/admin/collections/${encodeURIComponent(slug)}`, { method: "DELETE" });
     return await refreshStorefront();
   }
   const copy = cloneContent(data);
-  copy.categories = copy.categories.filter((c) => c.slug !== slug);
+  copy.collections = copy.collections.filter((c) => c.slug !== slug);
   copy.products.forEach((p) => {
-    if (p.categorySlug === slug) p.categorySlug = "";
+    if (p.collectionSlug === slug) p.collectionSlug = "";
   });
   return saveLocalOverride(copy);
 }
@@ -513,7 +513,7 @@ async function publishToGitHub({ repo, branch = "main", token }, data, onStatus)
   for (const product of copy.products) {
     if (!Array.isArray(product.images)) continue;
     const topFolder =
-      product.categorySlug === "acids" || product.categorySlug === "essences"
+      product.collectionSlug === "acids" || product.collectionSlug === "essences"
         ? "packaging"
         : "glasses";
     for (let i = 0; i < product.images.length; i++) {
@@ -537,11 +537,11 @@ async function publishToGitHub({ repo, branch = "main", token }, data, onStatus)
     }
   }
 
-  for (const cat of copy.categories) {
+  for (const cat of copy.collections) {
     const m = /^data:image\/(webp|png|jpe?g);base64,(.+)$/i.exec(cat.cover || "");
     if (m) {
       const ext = m[1].toLowerCase() === "jpeg" ? "jpg" : m[1].toLowerCase();
-      const filePath = `covers/category-${slugify(cat.slug)}/cover.${ext}`;
+      const filePath = `covers/collection-${slugify(cat.slug)}/cover.${ext}`;
       onStatus?.(`Загрузка обложки ${cat.name}…`);
       await ghPutFile({
         repo: cleanRepo,
@@ -607,7 +607,7 @@ async function publishToGitHub({ repo, branch = "main", token }, data, onStatus)
     version: 7,
     updatedAt: new Date().toISOString(),
     settings: copy.settings,
-    categories: copy.categories.map(({ slug, name, blurb, sort, cover }) => ({
+    collections: copy.collections.map(({ slug, name, blurb, sort, cover }) => ({
       slug,
       name,
       blurb: blurb || "",
@@ -622,7 +622,7 @@ async function publishToGitHub({ repo, branch = "main", token }, data, onStatus)
         description: p.description || "",
         price: Number(p.price) || 0,
         volume: p.volume || "",
-        categorySlug: p.categorySlug || "",
+        collectionSlug: p.collectionSlug || "",
         badge: p.badge || "",
         featured: !!p.featured,
         inStock: p.inStock !== false,
@@ -784,10 +784,10 @@ function loginView() {
 
 function productsView(data, rerender) {
   const products = data.products || [];
-  const categories = data.categories || [];
+  const collections = data.collections || [];
   const catOptions = [
-    `<option value="">— Без категории —</option>`,
-    ...categories.map((c) => `<option value="${attr(c.slug)}">${esc(c.name)}</option>`),
+    `<option value="">— Без коллекции —</option>`,
+    ...collections.map((c) => `<option value="${attr(c.slug)}">${esc(c.name)}</option>`),
   ].join("");
 
   return {
@@ -807,11 +807,11 @@ function productsView(data, rerender) {
         <div class="admin__filters">
           <div class="admin__search">
             ${icon("search")}
-            <input type="search" class="admin__input" placeholder="Поиск по названию, артикулу, категории…" data-prod-search>
+            <input type="search" class="admin__input" placeholder="Поиск по названию, артикулу, коллекции…" data-prod-search>
           </div>
           <select class="admin__input admin__cat-select" data-prod-cat>
-            <option value="all">Все категории (${products.length})</option>
-            ${categories.map((c) => `<option value="${attr(c.slug)}">${esc(c.name)}</option>`).join("")}
+            <option value="all">Все коллекции (${products.length})</option>
+            ${collections.map((c) => `<option value="${attr(c.slug)}">${esc(c.name)}</option>`).join("")}
           </select>
         </div>
 
@@ -834,8 +834,8 @@ function productsView(data, rerender) {
                 ${input("Цена (AED)", "price", "", "number", "0", 'step="0.01" min="0"')}
                 ${input("Объём", "volume", "", "text", "190 ml")}
                 <div class="admin__field">
-                  <label class="admin__label">Категория</label>
-                  <select class="admin__input" name="categorySlug">${catOptions}</select>
+                  <label class="admin__label">Коллекция</label>
+                  <select class="admin__input" name="collectionSlug">${catOptions}</select>
                 </div>
               </div>
               <div class="admin__grid admin__grid--3">
@@ -935,7 +935,7 @@ function productsView(data, rerender) {
           const slug =
             String(form.elements.existingSlug.value || "").trim() ||
             slugify(String(form.elements.name.value || ""));
-          const catSlug = String(form.elements.categorySlug.value || "").trim();
+          const catSlug = String(form.elements.collectionSlug.value || "").trim();
           const top = catSlug === "acids" || catSlug === "essences" ? "packaging" : "glasses";
           const folder = slug ? `${top}/${slug}` : "";
           const folderImgs = folder
@@ -963,9 +963,9 @@ function productsView(data, rerender) {
         const q = (searchEl.value || "").trim().toLowerCase();
         const cat = catEl.value;
         const filtered = products.filter((p) => {
-          if (cat !== "all" && p.categorySlug !== cat) return false;
+          if (cat !== "all" && p.collectionSlug !== cat) return false;
           if (!q) return true;
-          return [p.name, p.subtitle, p.slug, p.article, p.categorySlug].join(" ").toLowerCase().includes(q);
+          return [p.name, p.subtitle, p.slug, p.article, p.collectionSlug].join(" ").toLowerCase().includes(q);
         });
         countEl.textContent = String(filtered.length);
         if (!filtered.length) {
@@ -974,7 +974,7 @@ function productsView(data, rerender) {
         }
         listEl.innerHTML = filtered
           .map((p) => {
-            const catObj = categories.find((c) => c.slug === p.categorySlug);
+            const catObj = collections.find((c) => c.slug === p.collectionSlug);
             const thumb = p.images?.[0]
               ? `<img src="${attr(mediaUrl(p.images[0]))}" alt="" loading="lazy">`
               : `<span>${icon("sparkle")}</span>`;
@@ -995,7 +995,7 @@ function productsView(data, rerender) {
                   <div class="admin__product-meta">
                     ${p.article ? `<span>${esc(p.article)}</span> · ` : ""}
                     <strong>${esc(p.comingSoon ? "First series" : formatPrice(data, p.price))}</strong>
-                    · ${esc(catObj ? catObj.name : p.categorySlug || "Без категории")}
+                    · ${esc(catObj ? catObj.name : p.collectionSlug || "Без коллекции")}
                     ${p.volume ? ` · ${esc(p.volume)}` : ""}
                     · ${esc(status)}
                   </div>
@@ -1027,7 +1027,7 @@ function productsView(data, rerender) {
         form.elements.description.value = p?.description || "";
         form.elements.price.value = p ? p.price : "";
         form.elements.volume.value = p?.volume || specs.Capacity || "";
-        form.elements.categorySlug.value = p?.categorySlug || categories[0]?.slug || "";
+        form.elements.collectionSlug.value = p?.collectionSlug || collections[0]?.slug || "";
         form.elements.specCode.value = specs.Code || p?.article || "";
         form.elements.badge.value = p?.badge || "";
         form.elements.sort.value = p ? p.sort ?? 0 : products.length + 1;
@@ -1104,7 +1104,7 @@ function productsView(data, rerender) {
           description: String(fd.get("description") || "").trim(),
           price: Number(fd.get("price")) || 0,
           volume,
-          categorySlug: String(fd.get("categorySlug") || "").trim(),
+          collectionSlug: String(fd.get("collectionSlug") || "").trim(),
           badge: String(fd.get("badge") || "").trim(),
           sort: Number(fd.get("sort")) || 0,
           featured: fd.has("featured"),
@@ -1137,15 +1137,15 @@ function productsView(data, rerender) {
   };
 }
 
-/* ------------------------------------------------------- Categories tab */
+/* ------------------------------------------------------- Collections tab */
 
-function categoriesView(data, rerender) {
-  const categories = data.categories || [];
+function collectionsView(data, rerender) {
+  const collections = data.collections || [];
   const products = data.products || [];
 
-  const rows = categories
+  const rows = collections
     .map((c) => {
-      const count = products.filter((p) => p.categorySlug === c.slug).length;
+      const count = products.filter((p) => p.collectionSlug === c.slug).length;
       return `
         <div class="admin__product-row" data-cat-row="${attr(c.slug)}">
           ${
@@ -1169,12 +1169,12 @@ function categoriesView(data, rerender) {
     .join("");
 
   return {
-    title: "Категории — Админ-панель",
+    title: "Коллекции — Админ-панель",
     html: `
       <div class="admin__section">
         <header class="admin__bar">
           <div>
-            <h2 class="admin__h2">Категории <span class="admin__count">${categories.length}</span></h2>
+            <h2 class="admin__h2">Коллекции <span class="admin__count">${collections.length}</span></h2>
             <p class="admin__sub">Разделы каталога и плитки на главной странице</p>
           </div>
           <div class="admin__bar-right">
@@ -1183,13 +1183,13 @@ function categoriesView(data, rerender) {
         </header>
 
         <div class="admin__product-list">
-          ${rows || `<div class="admin__empty">Категорий пока нет</div>`}
+          ${rows || `<div class="admin__empty">Коллекций пока нет</div>`}
         </div>
 
-        <div class="admin__modal" data-cat-modal role="dialog" aria-modal="true" aria-label="Редактор категории">
+        <div class="admin__modal" data-cat-modal role="dialog" aria-modal="true" aria-label="Редактор коллекции">
           <div class="admin__modal-card">
             <header class="admin__modal-head">
-              <h3 class="admin__card-title" data-cat-modal-title>Категория</h3>
+              <h3 class="admin__card-title" data-cat-modal-title>Коллекция</h3>
               <button type="button" class="admin__icon-close" data-cat-close aria-label="Закрыть">${icon("close")}</button>
             </header>
             <form class="admin__modal-form" id="admin-cat-form">
@@ -1210,7 +1210,7 @@ function categoriesView(data, rerender) {
                     <input type="file" accept="image/*" hidden data-cat-upload>
                   </label>
                 </div>
-                <input class="admin__input" name="cover" type="text" placeholder="covers/category-acids/cover.webp">
+                <input class="admin__input" name="cover" type="text" placeholder="covers/collection-acids/cover.webp">
               </div>
               <footer class="admin__modal-foot">
                 ${btn("Отмена", "default", "button", "data-cat-close")}
@@ -1229,12 +1229,12 @@ function categoriesView(data, rerender) {
 
       function openCatModal(cat = null) {
         form.reset();
-        titleEl.textContent = cat ? `Категория: ${cat.name}` : "Новая категория";
+        titleEl.textContent = cat ? `Коллекция: ${cat.name}` : "Новая коллекция";
         form.elements.existingSlug.value = cat ? cat.slug : "";
         form.elements.name.value = cat?.name || "";
         form.elements.slug.value = cat?.slug || "";
         form.elements.blurb.value = cat?.blurb || "";
-        form.elements.sort.value = cat ? cat.sort ?? 1 : categories.length + 1;
+        form.elements.sort.value = cat ? cat.sort ?? 1 : collections.length + 1;
         form.elements.cover.value = cat?.cover || "";
         openModal(modal);
       }
@@ -1256,7 +1256,7 @@ function categoriesView(data, rerender) {
           const slug =
             String(form.elements.existingSlug.value || "").trim() ||
             slugify(String(form.elements.slug.value || form.elements.name.value || ""));
-          const folder = slug ? `covers/category-${slug}` : "";
+          const folder = slug ? `covers/collection-${slug}` : "";
           const cur = String(form.elements.cover.value || "").trim();
           // keep the current folder file if there is one, else use the canonical cover name
           const baseName =
@@ -1274,18 +1274,18 @@ function categoriesView(data, rerender) {
       root.addEventListener("click", async (e) => {
         const editBtn = e.target.closest("[data-cat-edit]");
         if (editBtn) {
-          const cat = categories.find((c) => c.slug === editBtn.dataset.catEdit);
+          const cat = collections.find((c) => c.slug === editBtn.dataset.catEdit);
           if (cat) openCatModal(cat);
           return;
         }
         const delBtn = e.target.closest("[data-cat-del]");
         if (delBtn) {
-          const cat = categories.find((c) => c.slug === delBtn.dataset.catDel);
+          const cat = collections.find((c) => c.slug === delBtn.dataset.catDel);
           if (!cat) return;
           if (!confirm(`Удалить категорию «${cat.name}»?`)) return;
           try {
-            const updated = await deleteCategoryOp(cat.slug, data);
-            toast("Категория удалена");
+            const updated = await deleteCollectionOp(cat.slug, data);
+            toast("Коллекция удалена");
             rerender(updated);
           } catch (err) {
             toast("Ошибка: " + errText(err), { iconName: "warning" });
@@ -1307,12 +1307,12 @@ function categoriesView(data, rerender) {
           cover: String(fd.get("cover") || "").trim(),
         };
         try {
-          const updated = await saveCategoryOp(existingSlug, payload, data);
+          const updated = await saveCollectionOp(existingSlug, payload, data);
           closeModal(modal);
           toast(
             lastSaveStrippedImages()
               ? "Сохранено. Фото не влезли в черновик браузера — нажмите «Опубликовать на сайт» (вкладка «Публикация»), чтобы залить их в репозиторий"
-              : "Категория сохранена",
+              : "Коллекция сохранена",
             { iconName: lastSaveStrippedImages() ? "warning" : "checkCircle", duration: lastSaveStrippedImages() ? 6000 : 2600 }
           );
           rerender(updated);
@@ -2017,7 +2017,7 @@ function syncView(data, rerender) {
           version: 7,
           updatedAt: new Date().toISOString(),
           settings: data.settings,
-          categories: data.categories,
+          collections: data.collections,
           products: data.products,
         };
         const blob = new Blob([JSON.stringify(payload, null, 2) + "\n"], { type: "application/json" });
@@ -2080,7 +2080,7 @@ export function adminView(initialData) {
   const active = (location.hash.match(/^#\/admin\/([a-z]+)/) || [])[1] || "products";
   const tabs = [
     { key: "products", label: "Товары" },
-    { key: "categories", label: "Категории" },
+    { key: "collections", label: "Коллекции" },
     { key: "settings", label: "Настройки" },
     { key: "requests", label: "Заявки" },
     { key: "sync", label: "Публикация" },
@@ -2091,7 +2091,7 @@ export function adminView(initialData) {
     window.dispatchEvent(new HashChangeEvent("hashchange"));
   };
 
-  if (active === "categories") subView = categoriesView(data, rerender);
+  if (active === "collections") subView = collectionsView(data, rerender);
   else if (active === "settings") subView = settingsView(data, rerender);
   else if (active === "requests") subView = requestsView(data, rerender);
   else if (active === "sync") subView = syncView(data, rerender);

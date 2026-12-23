@@ -19,7 +19,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "announcement": "",
     "ticker": [
         "Hand-blown crystal · China",
-        "52 pieces · six categories",
+        "43 pieces · twelve collections",
         "Trade prices in AED",
         "Bars · hotels · studios",
         "Dubai · HoReCa supply",
@@ -29,7 +29,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     ],
     "marquee": [
         "Hand-blown *crystal*",
-        "52 pieces · six categories",
+        "43 pieces · twelve collections",
         "Bars, hotels & *studios*",
         "Trade prices in *AED*",
         "Dubai",
@@ -201,7 +201,7 @@ def seed_database() -> None:
     settings = payload.get("settings", {})
     for key, value in {**DEFAULT_SETTINGS, **settings}.items():
         set_setting(key, value)
-    for index, category in enumerate(payload.get("categories", [])):
+    for index, category in enumerate(payload.get("collections") or payload.get("categories") or []):
         upsert_category(
             slug=category["slug"],
             name=category["name"],
@@ -217,7 +217,7 @@ def seed_database() -> None:
             description=product.get("description", ""),
             price=float(product.get("price") or 0),
             volume=product.get("volume", ""),
-            category_slug=product.get("categorySlug", ""),
+            category_slug=product.get("collectionSlug") or product.get("categorySlug") or "",
             badge=product.get("badge", ""),
             featured=bool(product.get("featured")),
             in_stock=product.get("inStock", True) is not False,
@@ -364,6 +364,7 @@ def _product_to_dict(row: sqlite3.Row) -> dict:
         "price": row["price"],
         "volume": row["volume"],
         "categorySlug": row["category_slug"],
+        "collectionSlug": row["category_slug"],
         "collectionSlugs": _loads(row["collections"], []),
         "badge": row["badge"],
         "featured": bool(row["featured"]),
@@ -660,7 +661,9 @@ def get_content() -> dict:
         "version": 7,
         "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "settings": settings,
-        "categories": [
+        # Series groups (Bullet, Flowers, Levitating, …). The DB table is still
+        # called "categories" internally; the public name is "collections".
+        "collections": [
             {
                 "slug": c["slug"],
                 "name": c["name"],
@@ -670,7 +673,7 @@ def get_content() -> dict:
             }
             for c in list_categories()
         ],
-        "collections": [
+        "editorialCollections": [
             {
                 "slug": c["slug"],
                 "name": c["name"],

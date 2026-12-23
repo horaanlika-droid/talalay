@@ -1,5 +1,9 @@
 """Rebuild data/content.json + server/seed.json from the trade price list.
 
+LEGACY (2026-12): superseded by the folder-driven tools/sync_folders.py and the
+Google Drive photo set. Do not run against the current repo — its output schema
+(categories/glassware) predates the collections model.
+
 Source: brand-source/cocktail-embassy-catalog.webarchive (Google Sheet, two tabs)
   tab 1 "Glassware"        — collections, COD, capacity / height / diameter, AED+USD
   tab 2 "Acids and Other"  — straws, enzymes, acids, natural flavour essences
