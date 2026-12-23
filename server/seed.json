@@ -1,13 +1,13 @@
 {
   "version": 7,
-  "updatedAt": "2026-10-31T16:00:00Z",
+  "updatedAt": "2026-11-02T13:30:00+03:00",
   "settings": {
     "brand": "Cocktail Embassy",
     "tagline": "Hand-blown glassware for the modern bar.",
-    "announcement": "Trade catalogue · 52 pieces · prices in AED · worldwide delivery",
+    "announcement": "Trade catalogue · 53 pieces · prices in AED · worldwide delivery",
     "ticker": [
       "Worldwide delivery from Dubai",
-      "52 pieces · six categories",
+      "53 pieces · six categories",
       "Trade prices in AED",
       "bartending.solution.uae@gmail.com",
       "+971 56 238 8262",
@@ -372,7 +372,7 @@
       "priceUsd": null,
       "volume": "400 ml",
       "images": [
-        "glasses/embassy-goblet/photo.webp"
+        "glasses/embassy-goblet/IMG_1747.jpeg"
       ],
       "description": "A generous all-purpose goblet with a slim shoulder and a wide, stable foot. Our most requested piece for wine service and large-format stirred drinks.",
       "specs": {
@@ -1112,7 +1112,8 @@
       "priceUsd": null,
       "volume": "210 mm · ⌀ 5 mm",
       "images": [
-        "packaging/eco-straw-sugar-cane/photo.webp"
+        "packaging/eco-straw-sugar-cane/photo.webp",
+        "packaging/eco-straw-sugar-cane/detail-open.png"
       ],
       "description": "Plant-based drinking straws for high-volume service.",
       "specs": {
@@ -1138,7 +1139,8 @@
       "priceUsd": null,
       "volume": "210 mm · ⌀ 5 mm",
       "images": [
-        "packaging/eco-straw-coffee/photo.webp"
+        "packaging/eco-straw-coffee/photo.webp",
+        "packaging/eco-straw-coffee/detail-closed.png"
       ],
       "description": "Plant-based drinking straws for high-volume service.",
       "specs": {
@@ -1534,6 +1536,30 @@
       },
       "id": "p52",
       "sort": 52,
+      "featured": false,
+      "comingSoon": false,
+      "inStock": true
+    },
+    {
+      "slug": "lactic-acid",
+      "cod": "AC0004",
+      "name": "Lactic Acid",
+      "subtitle": "Acids · 1000 g · food grade",
+      "categorySlug": "acids",
+      "price": 150,
+      "priceUsd": 40.1,
+      "volume": "1000 g · food grade",
+      "images": [
+        "packaging/lactic-acid/photo.webp"
+      ],
+      "description": "Cocktail acids by the kilo, food grade, for calibration and shelf-stable balance.",
+      "specs": {
+        "Weight": "1000 g",
+        "Grade": "Food grade",
+        "Code": "AC0004"
+      },
+      "id": "p53",
+      "sort": 53,
       "featured": false,
       "comingSoon": false,
       "inStock": true

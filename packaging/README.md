@@ -19,6 +19,7 @@
 | [`essence-raspberry/`](./essence-raspberry/) | Raspberry | `FE0002` | `essences` |
 | [`essence-strawberry/`](./essence-strawberry/) | Strawberry | `FE0001` | `essences` |
 | [`essence-vanilla/`](./essence-vanilla/) | Vanilla | `FE0005` | `essences` |
+| [`lactic-acid/`](./lactic-acid/) | Lactic Acid | `AC0004` | `acids` |
 | [`malic-acid/`](./malic-acid/) | Malic Acid | `AC0003` | `acids` |
 | [`pectinase/`](./pectinase/) | Pectinase | `PC0001` | `acids` |
 | [`tartaric-acid/`](./tartaric-acid/) | Tartaric Acid | `AC0002` | `acids` |
