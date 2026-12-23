@@ -153,7 +153,7 @@ async def no_store(request: Request, call_next):
 
 
 _FOLDER_IMG_EXTS = {".webp", ".png", ".jpg", ".jpeg", ".avif", ".gif"}
-_PACKAGING_CATS = {"acids", "essences"}
+_PACKAGING_COLLECTIONS = {"acids", "essences"}
 _SITE_COVERS = (
     ("homeCraft", "covers/home-craft"),
     ("infoBanner", "covers/info-banner"),
@@ -273,16 +273,17 @@ def _apply_repo_folders(payload: dict[str, Any]) -> dict[str, Any]:
         imgs = product.get("images") or []
         if any(str(u).startswith(("data:", "/media/")) for u in imgs):
             continue
-        top = "packaging" if product.get("categorySlug") in _PACKAGING_CATS else "glasses"
+        top = "packaging" if (product.get("collectionSlug") or product.get("categorySlug")) in _PACKAGING_COLLECTIONS else "glasses"
         found = _pick_folder_images(cfg.ROOT_DIR / top / str(product.get("slug", "")), defaults)
         if found:
             product["images"] = found
 
-    for cat in payload.get("categories") or []:
+    for cat in payload.get("collections") or payload.get("categories") or []:
         cov = str(cat.get("cover") or "")
         if cov.startswith(("data:", "/media/")):
             continue
-        found = _pick_folder_images(cfg.ROOT_DIR / "covers" / f"category-{cat.get('slug', '')}", defaults)
+        cslug = cat.get('slug', '')
+        found = _pick_folder_images(cfg.ROOT_DIR / "covers" / f"collection-{cslug}", defaults) or _pick_folder_images(cfg.ROOT_DIR / "covers" / f"category-{cslug}", defaults)
         if found:
             cat["cover"] = found[0]
 
@@ -492,7 +493,7 @@ async def admin_update_product(slug: str, payload: dict, request: Request) -> JS
         description=payload.get("description", ""),
         price=float(payload.get("price") or 0),
         volume=payload.get("volume", ""),
-        category_slug=payload.get("categorySlug", ""),
+        category_slug=payload.get("collectionSlug") or payload.get("categorySlug") or "",
         badge=payload.get("badge", ""),
         featured=bool(payload.get("featured")),
         in_stock=bool(payload.get("inStock", True)),
@@ -517,7 +518,7 @@ async def admin_create_product(payload: dict, request: Request) -> JSONResponse:
         description=payload.get("description", ""),
         price=float(payload.get("price") or 0),
         volume=payload.get("volume", ""),
-        category_slug=payload.get("categorySlug", ""),
+        category_slug=payload.get("collectionSlug") or payload.get("categorySlug") or "",
         badge=payload.get("badge", ""),
         featured=bool(payload.get("featured")),
         in_stock=bool(payload.get("inStock", True)),
@@ -538,6 +539,7 @@ async def admin_delete_product(slug: str, request: Request) -> JSONResponse:
 
 
 @app.put("/api/admin/categories/{slug}")
+@app.put("/api/admin/collections/{slug}")
 async def admin_update_category(slug: str, payload: dict, request: Request) -> JSONResponse:
     _require_admin(request)
     target_slug = db.slugify(payload.get("slug") or slug)
@@ -558,13 +560,14 @@ async def admin_update_category(slug: str, payload: dict, request: Request) -> J
 
 
 @app.delete("/api/admin/categories/{slug}")
+@app.delete("/api/admin/collections/{slug}")
 async def admin_delete_category(slug: str, request: Request) -> JSONResponse:
     _require_admin(request)
     db.delete_category(slug)
     return JSONResponse({"ok": True})
 
 
-@app.put("/api/admin/collections/{slug}")
+@app.put("/api/admin/editorial-collections/{slug}")
 async def admin_update_collection(slug: str, payload: dict, request: Request) -> JSONResponse:
     _require_admin(request)
     db.upsert_collection(

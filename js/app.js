@@ -27,7 +27,7 @@ const NAV_ITEMS = [
 // running lines in the back office. The live copy is settings.ticker.
 const FALLBACK_TICKER = [
   "Worldwide delivery from Dubai",
-  "52 pieces · six categories",
+  "43 pieces · twelve collections",
   "Trade prices in AED",
   "bartending.solution.uae@gmail.com",
   "+971 56 238 8262",
@@ -143,7 +143,7 @@ function footerHTML(data) {
     </div>
     <div class="footer__col">
       <h4>Catalogue</h4>
-      ${data.categories.map((cat) => `<a href="#/shop?c=${attr(cat.slug)}">${esc(cat.name)}</a>`).join("")}
+      ${data.collections.map((cat) => `<a href="#/shop?collection=${attr(cat.slug)}">${esc(cat.name)}</a>`).join("")}
       <a href="#/shop">All pieces</a>
     </div>
     <div class="footer__col">

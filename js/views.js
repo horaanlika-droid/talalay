@@ -22,7 +22,7 @@ const price = (data, value) => selectors.price(data, value);
 export function cardMedia(product, sizes = "") {
   const src = product.images && product.images[0];
   if (!src) {
-    return `<span class="fallback">${icon("sparkle")}<span>${esc(product.categorySlug === "acids" ? "Trade supply" : "Cocktail Embassy")}</span></span>`;
+    return `<span class="fallback">${icon("sparkle")}<span>${esc(product.collectionSlug === "acids" ? "Trade supply" : "Cocktail Embassy")}</span></span>`;
   }
   return `<img src="${attr(mediaUrl(src))}" alt="${attr(product.name)} — ${attr(
     product.subtitle || ""
@@ -78,7 +78,7 @@ function heroPicture(slide, first = false) {
 // word. Anything else is printed straight.
 const FALLBACK_MARQUEE = [
   "Hand-blown *crystal*",
-  "52 pieces · six categories",
+  "52 pieces · six collections",
   "Bars, hotels & *studios*",
   "Trade prices in *AED*",
   "Dubai",
@@ -131,22 +131,22 @@ function productCard(data, product) {
   </article>`;
 }
 
-function categoryTile(data, category) {
-  const items = selectors.productsByCategory(data, category.slug);
-  // a category that ships its own cover plate uses it; the glass shelves fall
+function collectionTile(data, collection) {
+  const items = selectors.productsByCollection(data, collection.slug);
+  // a collection that ships its own cover plate uses it; the glass shelves fall
   // back to the first piece they hold, so every tile is one piece on black
-  const cover = category.cover || (() => {
+  const cover = collection.cover || (() => {
     const lead = items.find((p) => p.images && p.images.length) || items[0];
     return lead && lead.images && lead.images[0];
   })();
   const img = cover
     ? `<img src="${attr(mediaUrl(cover))}" alt="" loading="lazy" decoding="async">`
     : "";
-  return `<a class="tile spotlight" href="#/shop?c=${attr(category.slug)}">
+  return `<a class="tile spotlight" href="#/shop?collection=${attr(collection.slug)}">
     <span class="tile__media">${img}</span>
     <span class="tile__inner">
-      <span class="tile__eyebrow">${esc(category.blurb || "Category")}</span>
-      <span class="tile__name">${esc(category.name)}</span>
+      <span class="tile__eyebrow">${esc(collection.blurb || "Collection")}</span>
+      <span class="tile__name">${esc(collection.name)}</span>
       <span class="tile__count">${items.length} ${items.length === 1 ? "piece" : "pieces"}</span>
     </span>
   </a>`;
@@ -162,7 +162,7 @@ export function homeView(data) {
   const first = slides[0];
   const featured = selectors.featured(data);
   const grid = (featured.length ? featured : data.products.filter((p) => !p.comingSoon)).slice(0, 4);
-  const categories = data.categories.filter((c) => selectors.productsByCategory(data, c.slug).length);
+  const collections = data.collections.filter((c) => selectors.productsByCollection(data, c.slug).length);
   const kinetic = kineticHTML(settings);
 
   const heroHTML = first
@@ -220,15 +220,15 @@ export function homeView(data) {
     </div>
 
     <div class="wrap">
-      <section class="section reveal" aria-labelledby="categories-title">
+      <section class="section reveal" aria-labelledby="collections-title">
         <div class="section-head">
           <div>
-            <p class="eyebrow">Categories</p>
-            <h2 class="h2" id="categories-title" style="margin-top:8px">Six ways to serve</h2>
+            <p class="eyebrow">Collections</p>
+            <h2 class="h2" id="collections-title" style="margin-top:8px">Twelve ways to serve</h2>
           </div>
           ${arrowLink("#/shop", "All pieces")}
         </div>
-        <div class="catgrid">${categories.map((c) => categoryTile(data, c)).join("")}</div>
+        <div class="catgrid">${collections.map((c) => collectionTile(data, c)).join("")}</div>
       </section>
 
       <section class="section split reveal" aria-labelledby="craft-title">
@@ -423,21 +423,21 @@ const SORTS = [
 ];
 
 export function shopView(data, params = {}) {
-  const activeCat = params.c || "all";
+  const activeCollection = params.collection || params.c || "all";
   const sort = SORTS.some((s) => s.id === params.sort) ? params.sort : "featured";
   const query = params.q || "";
   const onlyNew = params.new === "1";
   const inStock = params.stock === "1";
   const maxPrice = Number(params.max) > 0 ? Number(params.max) : 0;
-  const category = selectors.categoryBySlug(data, activeCat);
+  const collection = selectors.collectionBySlug(data, activeCollection);
   const ceiling = Math.ceil(Math.max(...data.products.map((p) => p.price), 1) / 10) * 10;
 
-  const heading = category ? category.name : "The catalogue";
-  const subheading = category ? category.blurb : "Crystal, barware and cocktail acids — hand-blown, trade-ready.";
+  const heading = collection ? collection.name : "The catalogue";
+  const subheading = collection ? collection.blurb : "Crystal, barware and cocktail acids — hand-blown, trade-ready.";
 
   const html = `<div class="wrap">
     <header class="shop-head">
-      <p class="eyebrow">${esc(category ? "Category" : "Shop")}</p>
+      <p class="eyebrow">${esc(collection ? "Collection" : "Shop")}</p>
       <div class="shop-title-row">
         <h1 class="h1" style="margin-top:6px">${esc(heading)}</h1>
       </div>
@@ -447,7 +447,7 @@ export function shopView(data, params = {}) {
     <div class="controls">
       <div class="searchbar">
         ${icon("search")}
-        <input type="search" placeholder="Search pieces, materials, categories" value="${attr(
+        <input type="search" placeholder="Search pieces, materials, collections" value="${attr(
           query
         )}" aria-label="Search the catalogue" data-shop-search>
         <button class="searchbar__clear" type="button" data-shop-clear aria-label="Clear search" ${
@@ -456,13 +456,13 @@ export function shopView(data, params = {}) {
       </div>
       <div class="chips">
         <button class="chip" type="button" data-chip="all" aria-pressed="${
-          activeCat === "all"
+          activeCollection === "all"
         }">All</button>
-        ${data.categories
+        ${data.collections
           .map(
             (c) =>
               `<button class="chip" type="button" data-chip="${attr(c.slug)}" aria-pressed="${
-                activeCat === c.slug
+                activeCollection === c.slug
               }">${esc(c.name)}</button>`
           )
           .join("")}
@@ -481,7 +481,7 @@ export function shopView(data, params = {}) {
     title: `${heading} — ${data.settings.brand || "Cocktail Embassy"}`,
     html,
     mount(root) {
-      let current = { cat: activeCat, sort, q: query, onlyNew, inStock, maxPrice };
+      let current = { cat: activeCollection, sort, q: query, onlyNew, inStock, maxPrice };
       const grid = root.querySelector("[data-shop-grid]");
       const count = root.querySelector("[data-shop-count]");
       const search = root.querySelector("[data-shop-search]");
@@ -489,18 +489,19 @@ export function shopView(data, params = {}) {
 
       function compute() {
         let list = data.products.slice();
-        if (current.cat !== "all") list = list.filter((p) => p.categorySlug === current.cat);
+        if (current.cat !== "all") list = list.filter((p) => p.collectionSlug === current.cat);
         if (current.onlyNew) list = list.filter((p) => p.badge === "New");
         if (current.inStock) list = list.filter((p) => p.inStock);
         if (current.maxPrice) list = list.filter((p) => p.price <= current.maxPrice);
         const q = current.q.trim().toLowerCase();
         if (q) {
-          list = list.filter((p) =>
-            [p.name, p.subtitle, p.description, p.categorySlug, p.article]
+          list = list.filter((p) => {
+            const coll = (data.collections || []).find((c) => c.slug === p.collectionSlug);
+            return [p.name, p.subtitle, p.description, p.collectionSlug, coll ? coll.name : "", p.article]
               .join(" ")
               .toLowerCase()
-              .includes(q)
-          );
+              .includes(q);
+          });
         }
         switch (current.sort) {
           case "price-asc":
@@ -666,7 +667,7 @@ export function productView(data, slug) {
   const product = selectors.productBySlug(data, slug);
   if (!product) return null;
 
-  const category = selectors.categoryBySlug(data, product.categorySlug);
+  const collection = selectors.collectionBySlug(data, product.collectionSlug);
   const related = selectors.related(data, product, 4);
   const specs = Object.entries(product.specs || {});
   const img = product.images[0] ? mediaUrl(product.images[0]) : "";
@@ -701,8 +702,8 @@ export function productView(data, slug) {
     <div class="pdp__body">
       <div class="pdp__head">
         <div class="pdp__eyebrow">
-          <a href="#/shop?c=${attr(product.categorySlug)}" style="text-transform:inherit">${esc(
-    category ? category.name : "Catalogue"
+          <a href="#/shop?collection=${attr(product.collectionSlug)}" style="text-transform:inherit">${esc(
+    collection ? collection.name : "Catalogue"
   )}</a>
           ${product.article ? `<span aria-hidden="true"> · </span><span class="mono">${esc(product.article)}</span>` : ""}
         </div>
@@ -738,10 +739,10 @@ export function productView(data, slug) {
         .join("")}</div>` : ""}
 
       ${
-        category
-          ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="chip" href="#/shop?c=${attr(
-              category.slug
-            )}">${esc(category.name)}</a></div>`
+        collection
+          ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="chip" href="#/shop?collection=${attr(
+              collection.slug
+            )}">${esc(collection.name)}</a></div>`
           : ""
       }
 
@@ -1151,7 +1152,7 @@ export function infoView(data) {
         <div class="mesh-card">
           <div style="display:grid;gap:14px;max-width:52ch">
             <h2 class="h2">Open the catalogue.</h2>
-            <p style="margin:0;color:var(--fg-soft);line-height:1.6">Fifty-two pieces, six categories, one house standard.</p>
+            <p style="margin:0;color:var(--fg-soft);line-height:1.6">Forty-three pieces, twelve collections, one house standard.</p>
             <div><a class="btn" href="#/shop">Shop all pieces ${icon("arrowRight")}</a></div>
           </div>
         </div>

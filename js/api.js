@@ -22,7 +22,7 @@ const FOLDER_IMAGE_RE = new RegExp(
   `^(glasses|covers|packaging)\\/[^/]+\\/[^/]+\\.(${FOLDER_IMAGE_EXTS.join("|")})$`,
   "i"
 );
-const PACKAGING_CATS = new Set(["acids", "essences"]);
+const PACKAGING_COLLECTIONS = new Set(["acids", "essences"]);
 export const SITE_COVER_KEYS = [
   ["homeCraft", "covers/home-craft"],
   ["infoBanner", "covers/info-banner"],
@@ -175,7 +175,7 @@ function stripInlineImages(payload) {
   for (const p of clone.products || []) {
     if (Array.isArray(p.images)) p.images = p.images.filter((u) => !String(u).startsWith("data:"));
   }
-  for (const c of clone.categories || []) {
+  for (const c of clone.collections || clone.categories || []) {
     if (String(c.cover || "").startsWith("data:")) delete c.cover;
   }
   const covers = clone.settings && clone.settings.covers;
@@ -198,7 +198,7 @@ export function saveLocalOverride(rawContent) {
     version: 7,
     updatedAt: new Date().toISOString(),
     settings: normalized.settings,
-    categories: normalized.categories,
+    collections: normalized.collections,
     products: normalized.products,
   };
   lastSaveStrippedImagesFlag = false;
@@ -262,10 +262,15 @@ export function normalize(raw) {
     inStock: p.inStock !== false,
     comingSoon: !!p.comingSoon,
   }));
-  const categories = (data.categories || []).map((c, i) => ({ sort: i, ...c }));
+  // Legacy shape: groups were stored as 'categories' — accept both.
+  const collections = (data.collections || data.categories || []).map((c, i) => ({ sort: i, ...c }));
+  for (const p of products) {
+    p.collectionSlug = p.collectionSlug || p.categorySlug || "";
+    delete p.categorySlug;
+  }
   return {
     settings,
-    categories: categories.sort((a, b) => a.sort - b.sort),
+    collections: collections.sort((a, b) => a.sort - b.sort),
     products: products.sort((a, b) => a.sort - b.sort),
   };
 }
@@ -352,7 +357,7 @@ export function applyFolderFiles(data, files, defaults = {}) {
       (u) => String(u).startsWith("data:") || String(u).startsWith("/media/")
     );
     if (hasInline) continue;
-    const top = PACKAGING_CATS.has(product.categorySlug) ? "packaging" : "glasses";
+    const top = PACKAGING_COLLECTIONS.has(product.collectionSlug) ? "packaging" : "glasses";
     const folder = `${top}/${product.slug}`;
     if (byFolder.has(folder)) {
       const imgs = pickFolderImages(byFolder.get(folder), defaults);
@@ -360,13 +365,14 @@ export function applyFolderFiles(data, files, defaults = {}) {
     }
   }
 
-  for (const cat of data.categories || []) {
+  for (const cat of data.collections || []) {
     if (cat.cover && (String(cat.cover).startsWith("data:") || String(cat.cover).startsWith("/media/"))) {
       continue;
     }
-    const folder = `covers/category-${cat.slug}`;
-    if (byFolder.has(folder)) {
-      const imgs = pickFolderImages(byFolder.get(folder), defaults);
+    const folder = `covers/collection-${cat.slug}`;
+    const legacyFolder = `covers/category-${cat.slug}`;
+    if (byFolder.has(folder) || byFolder.has(legacyFolder)) {
+      const imgs = pickFolderImages(byFolder.get(folder) || byFolder.get(legacyFolder), defaults);
       if (imgs.length) cat.cover = imgs[0];
     }
   }
@@ -658,12 +664,12 @@ export async function submitRequest(payload) {
 /* ---------- Selectors ---------- */
 export const selectors = {
   productBySlug: (data, slug) => data.products.find((p) => p.slug === slug),
-  categoryBySlug: (data, slug) => data.categories.find((c) => c.slug === slug),
-  productsByCategory: (data, slug) => data.products.filter((p) => p.categorySlug === slug),
+  collectionBySlug: (data, slug) => data.collections.find((c) => c.slug === slug),
+  productsByCollection: (data, slug) => data.products.filter((p) => p.collectionSlug === slug),
   featured: (data) => data.products.filter((p) => p.featured),
   related: (data, product, limit = 4) =>
     data.products
-      .filter((p) => p.slug !== product.slug && p.categorySlug === product.categorySlug)
+      .filter((p) => p.slug !== product.slug && p.collectionSlug === product.collectionSlug)
       .slice(0, limit),
   price: (data, value) => {
     const settings = data.settings || {};

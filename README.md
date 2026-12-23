@@ -14,7 +14,7 @@ Live site: **https://horaanlika-droid.github.io/talalay/**
 | Раздел | Папка в репозитории | Принцип |
 | --- | --- | --- |
 | **Бокалы (23 папки)** | [**`glasses/`**](./glasses/) | **1 папка = 1 бокал** (`glasses/levitating-martini/`, `glasses/champagne-saucer/`, …). Полная таблица соответствия — внутри [`glasses/README.md`](./glasses/README.md). |
-| **Обложки сайта (14 папок)** | [**`covers/`**](./covers/) | **1 папка = 1 обложка**: 4 слайда главного экрана (`hero-*`), 6 обложек категорий (`category-*`) и обложки разделов (`home-craft`, `info-banner`, `info-story`, `og-share`). Список — внутри [`covers/README.md`](./covers/README.md). |
+| **Обложки сайта (14 папок)** | [**`covers/`**](./covers/) | **1 папка = 1 обложка**: 4 слайда главного экрана (`hero-*`), 12 обложек коллекций (`collection-*`) и обложки разделов (`home-craft`, `info-banner`, `info-story`, `og-share`). Список — внутри [`covers/README.md`](./covers/README.md). |
 | **Кислоты, трубочки, эссенции (20 папок)** | [**`packaging/`**](./packaging/) | **1 папка = 1 позиция** (`packaging/citric-acid/`, `packaging/essence-mango/`, …). Список — внутри [`packaging/README.md`](./packaging/README.md). |
 
 ### Как заменить фото (с компьютера или телефона в GitHub):
@@ -30,7 +30,7 @@ Live site: **https://horaanlika-droid.github.io/talalay/**
 
 | Part | Where it runs | What it does |
 | --- | --- | --- |
-| **Storefront** (`index.html`, `css/`, `js/`, `glasses/`, `covers/`, `packaging/`, `data/`) | GitHub Pages | iOS-style catalogue: hero carousel, shop with search/filters, product pages, categories, request form |
+| **Storefront** (`index.html`, `css/`, `js/`, `glasses/`, `covers/`, `packaging/`, `data/`) | GitHub Pages | iOS-style catalogue: hero carousel, shop with search/filters, product pages, collections, request form |
 | **Back office** (`server/`) | BotHost | REST API + Telegram admin bot + `#/admin` web panel |
 
 ---
@@ -70,10 +70,11 @@ means it works identically on Pages, on BotHost, or from a local folder.
   tracking typography.
   iOS-native details: bottom tab bar, safe-area insets, sheet dialogs (drag them down
   to dismiss), spring easing, 44 px touch targets.
-* **Catalogue** — six categories (Highball & Collins, Rocks & Tumblers, Cocktail &
-  Martini, Wine & Serve, Acids & Essentials, Essences). Collections are retired: the
-  home page leads with category tiles, and every piece lives in exactly one category.
-  Search covers names, copy, categories and article numbers; sort by featured, price,
+* **Catalogue** — twelve collections named after the series signed on the Drive
+  photographs (Levitating, Bullet, Flowers, Retro Asia, Retro Asia Engraved, Shorties,
+  Coupethini, Tokyo, The Usual, Bellini Baby, Essences, Acids & Essentials). The home
+  page leads with collection tiles, and every piece lives in exactly one collection.
+  Search covers names, copy, collections and article numbers; sort by featured, price,
   name, volume or newest; filters for new pieces, stock and a price ceiling, all kept
   in the URL so a filtered view can be shared. Every piece carries an article number
   (AG/AC/PC/FE/ST + four digits) printed on the card and the product page.
@@ -93,8 +94,9 @@ means it works identically on Pages, on BotHost, or from a local folder.
   * **Press states** — every card, tile and row answers the finger, like a native list.
 * **Responsive** — single column + tab bar on phones, split hero and 4-up grid on desktop,
   sticky product stage at ≥ 900 px.
-* **Catalogue** — 43 pieces in six categories, generated from the
-  trade price list by `tools/build_catalog.py` (see *Catalogue source* below).
+* **Catalogue** — 43 pieces in twelve collections; `data/content.json` is synced
+  from the `glasses/`, `packaging/` and `covers/` mood folders by
+  `tools/sync_folders.py` (drop a photo into a folder and it becomes the main photo).
 * **Requests, not checkout** — pieces are added to a request and submitted with contact
   details; the shop owner receives it in Telegram.
 * **Data flow** — `API → bundled data/content.json → localStorage cache`. With no API
@@ -120,9 +122,9 @@ Leave it empty and the site keeps running on its bundled data.
 
 Everything the storefront shows is editable from the bot — no code, no redeploy.
 
-* **Products** — name, subtitle, description, price, volume, badge, category,
-  category, featured flag, in-stock flag, photos (send a photo to upload).
-* **Categories** — filters in the shop (`Glassware`, `Acids & Other`).
+* **Products** — name, subtitle, description, price, volume, badge, collection,
+  featured flag, in-stock flag, photos (send a photo to upload).
+* **Collections** — filters in the shop (Bullet, Flowers, Levitating, …).
 * **Running lines** — the two strips that carry live copy across the top of every
   page (`ticker`) and under the hero on the home page (`marquee`). Add, edit, delete,
   reorder or paste a whole list at a time; `♻️ House copy` puts the built-in lines
@@ -230,7 +232,7 @@ Rules baked into the generator:
   shown as *First series*, ordered through the request form.
 * The price-list *Levitating* pieces (Super Pony, Rocks, Highball) merge into the house
   **Levitating** collection; every other tab-1 collection gets its own page.
-* Page two of the list becomes the **Acids & Other** category: straws, acids,
+* Page two of the list becomes the **Acids & Essentials** collection: straws, acids,
   hydrocolloids (Pectinase, Agar Agar) and the ten flavour essences.
 * Pieces the old data had but the price list does not (lactic acid, jigger, bar spoon,
   bitters, AG0014) are gone.

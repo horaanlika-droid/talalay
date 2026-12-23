@@ -22,15 +22,15 @@ SEED_PATH = ROOT / "server" / "seed.json"
 DEFAULTS_PATH = ROOT / "data" / "folder-defaults.json"
 
 IMAGE_EXTS = {".webp", ".png", ".jpg", ".jpeg", ".avif", ".gif"}
-PACKAGING_CATS = {"acids", "essences"}
+PACKAGING_COLLECTIONS = {"acids", "essences"}
 
-CATEGORY_INITIAL_SOURCES = {
+COLLECTION_INITIAL_SOURCES = {
     "highball": "assets/products/levitating-highball-glass.webp",
     "rocks": "assets/products/footed.webp",
     "cocktail": "assets/products/martini.webp",
     "wine": "assets/products/saucer.webp",
-    "acids": "assets/categories/acids.webp",
-    "essences": "assets/categories/essences.webp",
+    "acids": "assets/collections/acids.webp",
+    "essences": "assets/collections/essences.webp",
 }
 
 SITE_COVER_FOLDERS = {
@@ -138,8 +138,8 @@ def init_folders(data: dict) -> dict[str, str]:
     # 1. Products -> glasses/<slug>/photo.webp or packaging/<slug>/photo.webp
     for product in data.get("products", []):
         slug = product["slug"]
-        cat = product.get("categorySlug", "")
-        top = "packaging" if cat in PACKAGING_CATS else "glasses"
+        cat = product.get("collectionSlug") or product.get("categorySlug") or ""
+        top = "packaging" if cat in PACKAGING_COLLECTIONS else "glasses"
         folder = ROOT / top / slug
         folder.mkdir(parents=True, exist_ok=True)
 
@@ -154,12 +154,12 @@ def init_folders(data: dict) -> dict[str, str]:
                 rel = dest.relative_to(ROOT).as_posix()
                 defaults[rel] = git_blob_sha(dest)
 
-    # 2. Categories -> covers/category-<slug>/cover.webp
-    for cat in data.get("categories", []):
+    # 2. Collections -> covers/collection-<slug>/cover.webp
+    for cat in (data.get("collections") or data.get("categories") or []):
         slug = cat["slug"]
-        folder = ROOT / "covers" / f"category-{slug}"
+        folder = ROOT / "covers" / f"collection-{slug}"
         folder.mkdir(parents=True, exist_ok=True)
-        src_rel = cat.get("cover") or CATEGORY_INITIAL_SOURCES.get(slug, "")
+        src_rel = cat.get("cover") or COLLECTION_INITIAL_SOURCES.get(slug, "")
         if src_rel:
             src_path = ROOT / src_rel.split("?")[0]
             if src_path.is_file():
@@ -208,16 +208,16 @@ def init_folders(data: dict) -> dict[str, str]:
 def sync_content(data: dict, defaults: dict[str, str]) -> dict:
     for product in data.get("products", []):
         slug = product["slug"]
-        cat = product.get("categorySlug", "")
-        top = "packaging" if cat in PACKAGING_CATS else "glasses"
+        cat = product.get("collectionSlug") or product.get("categorySlug") or ""
+        top = "packaging" if cat in PACKAGING_COLLECTIONS else "glasses"
         folder = ROOT / top / slug
         imgs = list_folder_images(folder, defaults)
         if imgs:
             product["images"] = [p.relative_to(ROOT).as_posix() for p in imgs]
 
-    for cat in data.get("categories", []):
+    for cat in (data.get("collections") or data.get("categories") or []):
         slug = cat["slug"]
-        folder = ROOT / "covers" / f"category-{slug}"
+        folder = ROOT / "covers" / f"collection-{slug}"
         imgs = list_folder_images(folder, defaults)
         if imgs:
             cat["cover"] = imgs[0].relative_to(ROOT).as_posix()
@@ -251,9 +251,9 @@ def sync_content(data: dict, defaults: dict[str, str]) -> dict:
 
 def write_readmes(data: dict) -> None:
     products = sorted(data.get("products", []), key=lambda p: p["slug"])
-    glasses = [p for p in products if p.get("categorySlug") not in PACKAGING_CATS]
-    packs = [p for p in products if p.get("categorySlug") in PACKAGING_CATS]
-    categories = sorted(data.get("categories", []), key=lambda c: c.get("sort", 0))
+    glasses = [p for p in products if (p.get("collectionSlug") or p.get("categorySlug")) not in PACKAGING_COLLECTIONS]
+    packs = [p for p in products if (p.get("collectionSlug") or p.get("categorySlug")) in PACKAGING_COLLECTIONS]
+    collections = sorted((data.get("collections") or data.get("categories") or []), key=lambda c: c.get("sort", 0))
     heroes = data.get("settings", {}).get("hero", [])
 
     glasses_lines = [
@@ -267,13 +267,13 @@ def write_readmes(data: dict) -> None:
         "3. Если загрузить в папку **несколько ваших фото** (например `1.jpg`, `2.jpg`, `3.jpg`), на странице товара автоматически появится галерея ракурсов.",
         "4. Нажмите **Commit changes** — фото само обновится на сайте (в карточке каталога и на странице бокала).",
         "",
-        "| Папка | Название на сайте | Артикул | Категория |",
+        "| Папка | Название на сайте | Артикул | Коллекция |",
         "| --- | --- | --- | --- |",
     ]
     for g in glasses:
         code = (g.get("specs") or {}).get("Code", "")
         glasses_lines.append(
-            f"| [`{g['slug']}/`](./{g['slug']}/) | {g['name']} | `{code}` | `{g.get('categorySlug', '')}` |"
+            f"| [`{g['slug']}/`](./{g['slug']}/) | {g['name']} | `{code}` | `{g.get('collectionSlug', '')}` |"
         )
     (ROOT / "glasses" / "README.md").write_text("\n".join(glasses_lines) + "\n", encoding="utf-8")
 
@@ -297,11 +297,11 @@ def write_readmes(data: dict) -> None:
         "",
         "## 2. Обложки категорий на главной («Six ways to serve»)",
         "",
-        "| Папка | Категория |",
+        "| Папка | Коллекция |",
         "| --- | --- |",
     ]
-    for c in categories:
-        covers_lines.append(f"| [`category-{c['slug']}/`](./category-{c['slug']}/) | {c['name']} |")
+    for c in collections:
+        covers_lines.append(f"| [`collection-{c['slug']}/`](./collection-{c['slug']}/) | {c['name']} |")
 
     covers_lines += [
         "",
@@ -322,13 +322,13 @@ def write_readmes(data: dict) -> None:
         "",
         "Работает точно так же, как `glasses/`: замените фото внутри папки позиции (`.webp`, `.png`, `.jpg`, `.jpeg`), и оно автоматически обновится на сайте.",
         "",
-        "| Папка | Название на сайте | Артикул | Категория |",
+        "| Папка | Название на сайте | Артикул | Коллекция |",
         "| --- | --- | --- | --- |",
     ]
     for p in packs:
         code = (p.get("specs") or {}).get("Code", "")
         pack_lines.append(
-            f"| [`{p['slug']}/`](./{p['slug']}/) | {p['name']} | `{code}` | `{p.get('categorySlug', '')}` |"
+            f"| [`{p['slug']}/`](./{p['slug']}/) | {p['name']} | `{code}` | `{p.get('collectionSlug', '')}` |"
         )
     (ROOT / "packaging" / "README.md").write_text("\n".join(pack_lines) + "\n", encoding="utf-8")
 
@@ -356,7 +356,7 @@ def main() -> None:
     write_readmes(data)
     print(
         f"Synced {len(data.get('products', []))} products, "
-        f"{len(data.get('categories', []))} categories, "
+        f"{len(data.get('collections', []))} collections, "
         f"{len(data.get('settings', {}).get('hero', []))} hero slides."
     )
 

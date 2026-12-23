@@ -1,6 +1,6 @@
 """Telegram back office for Cocktail Embassy.
 
-Everything the storefront shows — products, categories, hero slides,
+Everything the storefront shows — products, collections, hero slides,
 contact details and copy — is edited here and served to the site via /api/content.
 
 Run with the API (see main.py) or standalone: `python telegram_bot.py`.
@@ -152,7 +152,7 @@ def main_menu_text() -> str:
     out_of_stock = sum(1 for p in products if not p["inStock"])
     return (
         "🏛  COCKTAIL EMBASSY — back office\n\n"
-        f"Pieces: {len(products)}   ·   Categories: {len(db.list_categories())}\n"
+        f"Pieces: {len(products)}   ·   Collections: {len(db.list_categories())}\n"
         f"New requests: {counts['new']}   ·   Out of stock: {out_of_stock}\n\n"
         "Everything you change here appears on the website within seconds."
     )
@@ -258,7 +258,7 @@ async def cb_help(call: CallbackQuery) -> None:
     await safe_edit(
         call.message,
         "How this works\n\n"
-        "• Products — add pieces, change price, copy, photos, stock and category.\n"
+        "• Products — add pieces, change price, copy, photos, stock and collection.\n"
         "• Categories — Glassware / Barware / Acids & Other.\n"
         "• Site & content — brand name, hero slides, announcement, contacts, legal notes.\n"
         "• Requests — every request sent from the website lands here.\n\n"
@@ -279,7 +279,7 @@ async def cb_stats(call: CallbackQuery) -> None:
     lines = [
         "📊  Overview\n",
         f"Pieces: {len(products)}   ·   In stock: {sum(1 for p in products if p['inStock'])}",
-        f"Featured: {sum(1 for p in products if p['featured'])}   ·   Categories: {len(db.list_categories())}",
+        f"Featured: {sum(1 for p in products if p['featured'])}   ·   Collections: {len(db.list_categories())}",
         f"Requests — new: {counts['new']} · in progress: {counts['processing']} · done: {counts['done']}\n",
     ]
     if recent:
@@ -356,7 +356,7 @@ async def render_product(message: Message, slug: str) -> None:
         f"{p['subtitle'] or '—'}\n\n"
         f"Price: {money(p['price'])}\n"
         f"Volume: {p['volume'] or '—'}\n"
-        f"Category: {category}\n"
+        f"Collection: {category}\n"
         f"Badge: {p['badge'] or '—'}\n"
         f"Featured: {'yes' if p['featured'] else 'no'}   ·   In stock: {'yes' if p['inStock'] else 'no'}\n"
         f"Photos: {len(p['images'])}\n\n"

@@ -15,14 +15,20 @@
 
 ## 2. Обложки категорий на главной («Six ways to serve»)
 
-| Папка | Категория |
+| Папка | Коллекция |
 | --- | --- |
-| [`category-highball/`](./category-highball/) | Highball & Collins |
-| [`category-rocks/`](./category-rocks/) | Rocks & Tumblers |
-| [`category-cocktail/`](./category-cocktail/) | Cocktail & Martini |
-| [`category-wine/`](./category-wine/) | Wine & Serve |
-| [`category-acids/`](./category-acids/) | Acids & Essentials |
-| [`category-essences/`](./category-essences/) | Essences |
+| [`collection-levitating/`](./collection-levitating/) | Levitating |
+| [`collection-bullet/`](./collection-bullet/) | Bullet |
+| [`collection-flowers/`](./collection-flowers/) | Flowers |
+| [`collection-retro-asia/`](./collection-retro-asia/) | Retro Asia |
+| [`collection-retro-asia-engraved/`](./collection-retro-asia-engraved/) | Retro Asia Engraved |
+| [`collection-shorties/`](./collection-shorties/) | Shorties |
+| [`collection-coupethini/`](./collection-coupethini/) | Coupethini |
+| [`collection-tokyo/`](./collection-tokyo/) | Tokyo |
+| [`collection-the-usual/`](./collection-the-usual/) | The Usual |
+| [`collection-bellini-baby/`](./collection-bellini-baby/) | Bellini Baby |
+| [`collection-essences/`](./collection-essences/) | Essences |
+| [`collection-acids/`](./collection-acids/) | Acids & Essentials |
 
 ## 3. Обложки разделов и страниц
 
