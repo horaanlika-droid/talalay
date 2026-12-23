@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "updatedAt": "2026-12-23T22:38:08.100Z",
+  "updatedAt": "2026-12-23T22:39:38.040Z",
   "settings": {
     "brand": "Cocktail Embassy",
     "tagline": "Hand-blown glassware for the modern bar.",
@@ -200,14 +200,14 @@
       "name": "Essences",
       "blurb": "Ten flavours, dosed by the drop",
       "sort": 11,
-      "cover": "covers/collection-essences/cover.webp"
+      "cover": "covers/collection-essences/cover.jpg?v=fea0f072"
     },
     {
       "slug": "acids",
       "name": "Acids & Essentials",
       "blurb": "Acids, enzymes, eco straws",
       "sort": 12,
-      "cover": "covers/collection-acids/cover.webp"
+      "cover": "covers/collection-acids/cover.jpg?v=0a80501f"
     }
   ],
   "products": [
