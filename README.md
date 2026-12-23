@@ -13,9 +13,9 @@ Live site: **https://horaanlika-droid.github.io/talalay/**
 
 | Раздел | Папка в репозитории | Принцип |
 | --- | --- | --- |
-| **Бокалы (34 папки)** | [**`glasses/`**](./glasses/) | **1 папка = 1 бокал** (`glasses/levitating-martini/`, `glasses/champagne-saucer/`, …). Полная таблица соответствия — внутри [`glasses/README.md`](./glasses/README.md). |
+| **Бокалы (23 папки)** | [**`glasses/`**](./glasses/) | **1 папка = 1 бокал** (`glasses/levitating-martini/`, `glasses/champagne-saucer/`, …). Полная таблица соответствия — внутри [`glasses/README.md`](./glasses/README.md). |
 | **Обложки сайта (14 папок)** | [**`covers/`**](./covers/) | **1 папка = 1 обложка**: 4 слайда главного экрана (`hero-*`), 6 обложек категорий (`category-*`) и обложки разделов (`home-craft`, `info-banner`, `info-story`, `og-share`). Список — внутри [`covers/README.md`](./covers/README.md). |
-| **Кислоты, трубочки, эссенции (18 папок)** | [**`packaging/`**](./packaging/) | **1 папка = 1 позиция** (`packaging/citric-acid/`, `packaging/essence-mango/`, …). Список — внутри [`packaging/README.md`](./packaging/README.md). |
+| **Кислоты, трубочки, эссенции (20 папок)** | [**`packaging/`**](./packaging/) | **1 папка = 1 позиция** (`packaging/citric-acid/`, `packaging/essence-mango/`, …). Список — внутри [`packaging/README.md`](./packaging/README.md). |
 
 ### Как заменить фото (с компьютера или телефона в GitHub):
 1. Откройте нужную папку (например, `glasses/levitating-martini/` или `covers/hero-levitating-martini/`).
@@ -93,7 +93,7 @@ means it works identically on Pages, on BotHost, or from a local folder.
   * **Press states** — every card, tile and row answers the finger, like a native list.
 * **Responsive** — single column + tab bar on phones, split hero and 4-up grid on desktop,
   sticky product stage at ≥ 900 px.
-* **Catalogue** — 52 pieces in six categories, generated from the
+* **Catalogue** — 43 pieces in six categories, generated from the
   trade price list by `tools/build_catalog.py` (see *Catalogue source* below).
 * **Requests, not checkout** — pieces are added to a request and submitted with contact
   details; the shop owner receives it in Telegram.
