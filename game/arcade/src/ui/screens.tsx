@@ -28,7 +28,28 @@ export function Shell({ title, kicker, onBack, children }: { title: string; kick
 
 const cocktailFor = (g: Glass) => COCKTAILS.find((c) => c.glasses[0] === g.slug) || COCKTAILS.find((c) => c.glasses.includes(g.slug));
 
-/** Floating product showcase — the real photograph, rendered with liquid and reflection. */
+/** Small canvas sprite keeps catalogue artwork consistent with the game world. */
+export function GlassSprite({ glass, width = 140, height = 160, liquid = false, className = "" }: { glass: Glass; width?: number; height?: number; liquid?: boolean; className?: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = Math.round(width * dpr);
+    c.height = Math.round(height * dpr);
+    const g = c.getContext("2d")!;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, width, height);
+    const h = Math.min(height - 12, (width - 12) / glass.aspect);
+    const ck = cocktailFor(glass);
+    drawGlass(g, glass, width / 2, height - 6, h, {
+      liquid: liquid && ck ? { frac: 0.72, color: ck.color, alpha: ck.alpha, foam: ck.foam ? 0.03 : 0, foamColor: ck.foam, t: 0 } : undefined,
+    });
+  }, [glass, width, height, liquid]);
+  return <canvas ref={ref} className={className} style={{ width, height }} aria-label={glass.name} />;
+}
+
+/** Floating product showcase — the same procedural sprite used in gameplay. */
 export function Showcase({ glasses }: { glasses: Glass[] }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [idx, setIdx] = useState(0);
@@ -110,7 +131,7 @@ export function Cabinet({ save, onBack }: { save: Save; onBack: () => void }) {
               {items.map((g) => (
                 <article key={g.slug} className="rounded-2xl border border-white/10 bg-[#050505] p-3">
                   <div className="relative grid h-44 place-items-center overflow-hidden rounded-xl bg-black">
-                    <img src={g.url} alt={g.name} className={`h-40 w-auto object-contain ${open ? "" : "opacity-25 grayscale"}`} loading="lazy" />
+                    <GlassSprite glass={g} width={150} height={160} className={open ? "" : "opacity-25 grayscale"} />
                     {!open && <span className="absolute font-mono text-[10px] tracking-[0.2em] text-white/60">LOCKED</span>}
                   </div>
                   <h3 className="mt-2 text-[13px] font-semibold leading-tight">{g.name}</h3>
@@ -144,7 +165,7 @@ export function Academy({ save, onBack, onLearn }: { save: Save; onBack: () => v
           return (
             <article key={c.id} className="overflow-hidden rounded-2xl border border-white/10 bg-[#050505]">
               <button className="flex w-full items-center gap-3 p-3 text-left" onClick={() => { setOpen(isOpen ? null : c.id); onLearn(c.id); }}>
-                <img src={g.url} alt={g.name} className="h-16 w-12 object-contain" />
+                <GlassSprite glass={g} width={64} height={72} liquid className="shrink-0" />
                 <div className="flex-1">
                   <h3 className="text-[15px] font-bold tracking-[-0.02em]">{c.name}</h3>
                   <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-white/45">{c.technique} · {c.ice} · {g.name}</p>

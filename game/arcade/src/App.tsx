@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Engine, type Mode, type RunSummary } from "./game/core/engine";
-import { GLASSES, LOGO_URL, loadAssets } from "./game/core/assets";
+import { ARTEM_PORTRAITS, GLASSES, LOGO_URL, loadAssets } from "./game/core/assets";
 import { initAudio, setMuted } from "./game/core/audio";
 import { ALL_GAMES } from "./game/minigames";
 import { COLLECTIONS } from "./game/data/catalog";
 import { applyRun, dailyCocktail, learn, loadSave, nextCollection, persist, todayKey, unlockedGlasses, type RunOutcome, type Save } from "./game/progress";
-import { Academy, Awards, Cabinet, Games, Kicker, Scores, Showcase, SITE } from "./ui/screens";
+import { Academy, Awards, Cabinet, GlassSprite, Games, Kicker, Scores, Showcase, SITE } from "./ui/screens";
 
 type Screen = "boot" | "menu" | "game" | "over" | "cabinet" | "academy" | "awards" | "scores" | "games";
 interface RunCfg { mode: Mode; practiceId?: string; key: number }
@@ -88,6 +88,14 @@ function Menu({ save, onStart, go, onMute }: { save: Save; onStart: (m: Mode) =>
       <img src={LOGO_URL} alt="Cocktail Embassy" className="mx-auto mt-3 w-[min(54vw,220px)]" />
       <Kicker className="mt-3 text-center">The Arcade · {ALL_GAMES.length} bar emergencies</Kicker>
       <div className="mt-2"><Showcase glasses={unlocked} /></div>
+      <div className="mt-3 flex items-center gap-3 border border-white/20 bg-[#05070d] p-3">
+        <img src={ARTEM_PORTRAITS.neutral.url} alt="Artem Talalay — 32-bit host" className="h-16 w-16 shrink-0" />
+        <div>
+          <Kicker>32-bit arcade // Artem</Kicker>
+          <p className="mt-1 font-mono text-xs font-bold text-[#8de6c0]">YOUR SHIFT STARTS NOW</p>
+          <p className="mt-1 text-[11px] leading-snug text-white/55">{ALL_GAMES.length} bar emergencies. Keep the glasses calm.</p>
+        </div>
+      </div>
       <button onClick={() => onStart("run")} className="mt-5 rounded-full bg-white py-4 text-[15px] font-semibold tracking-[-0.01em] text-[#050505] shadow-[0_0_40px_rgba(255,255,255,0.12)] active:scale-[0.98]">
         Start shift
       </button>
@@ -203,7 +211,7 @@ function GameOver({ out, save, onName, onAgain, onMenu }: { out: { sum: RunSumma
               <div key={c.slug} className="mt-2">
                 <p className="text-lg font-bold tracking-[-0.02em]">{c.name}</p>
                 <div className="mt-2 flex justify-center gap-2">
-                  {GLASSES.filter((g) => g.collection === c.slug).map((g) => <img key={g.slug} src={g.url} alt={g.name} title={g.name} className="h-24 w-auto" />)}
+                  {GLASSES.filter((g) => g.collection === c.slug).map((g) => <GlassSprite key={g.slug} glass={g} width={76} height={96} liquid />)}
                 </div>
               </div>
             ))}
