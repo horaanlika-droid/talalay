@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg: #000000;
+  --fg: #eef3fb;
+}
+
+html,
+body,
+#root {
+  background: #000;
+  color: var(--fg);
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+button {
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.32, 0.72, 0, 1), background 0.2s;
+}
+
+.font-mono {
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+}
+
+@keyframes ce-rise {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ce-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.ce-rise { animation: ce-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.ce-fade { animation: ce-fade 0.5s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ce-rise, .ce-fade { animation-duration: 0.01s; }
+}
