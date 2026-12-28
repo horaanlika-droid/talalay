@@ -98,10 +98,11 @@
 
 ## Notes
 - The user mentioned they added source images to the `brand-source/` folder
-- The actual product images for new items (retro-asia-rocks, retro-asia-shot, the-one-wine-glass, tokyo-rocks-small) will need to be created and placed in the appropriate folders:
+- The product plates for the new items have been created and placed:
   - `glasses/retro-asia-rocks-glass/photo.webp`
   - `glasses/retro-asia-shot-glass/photo.webp`
   - `glasses/the-one-wine-glass/photo.webp`
-  - `glasses/tokyo-rocks-small/photo.webp` (can reuse tokyo-rocks photo)
+- `tokyo-rocks-small` intentionally reuses `glasses/tokyo-rocks/photo.webp`; no separate folder is needed.
+- `server/seed.json` is synchronized with `data/content.json`, and the three new plates are registered in `data/folder-defaults.json`.
 - Cover images for essences and acids should be updated with branded product photos instead of abstract designs
 - The JSON file has been validated and is syntactically correct
