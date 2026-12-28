@@ -1,6 +1,7 @@
 // Lightweight real-time physics for the bar: rigid bodies, liquid volume/level from
 // real glass profiles, sloshing surfaces, and particles (droplets, shards, foam, glints).
 import type { Glass } from "./assets";
+import { pixelTextValue } from "./pixel";
 
 export const GRAVITY = 2200; // px/s² (≈ 1 px per mm, slightly slowed for readability)
 export const WALL = 0.014; // glass wall thickness as a fraction of glass width
@@ -246,9 +247,10 @@ export class Particles {
       } else if (p.kind === "text" && p.text) {
         g.globalAlpha = Math.min(1, t * 2);
         g.fillStyle = p.color;
-        g.font = `700 ${p.size}px ui-sans-serif, -apple-system, "SF Pro Display", "Segoe UI", sans-serif`;
+        g.font = `400 ${p.size}px "VT323", monospace`;
         g.textAlign = "center";
-        g.fillText(p.text, p.x, p.y);
+        g.textBaseline = "middle";
+        g.fillText(pixelTextValue(p.text), p.x, p.y);
       }
     }
     g.globalAlpha = 1;

@@ -2,14 +2,15 @@
 // from the catalogue profiles, so the artwork and the liquid physics stay in sync.
 import type { Glass } from "./assets";
 import { levelForFraction, innerHalf, clamp } from "./physics";
+import { drawBrandedBottle } from "./bottles";
+import { pixelTextValue } from "./pixel";
 
-export const FONT = `ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif`;
-export const MONO = `ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace`;
+export const FONT = `"VT323", monospace`;
+export const MONO = `"Press Start 2P", monospace`;
 type G = CanvasRenderingContext2D;
 
 const INK = "#102633";
 const GLASS_LIGHT = "#d7eee9";
-const GLASS_MID = "#78a6b2";
 const GLASS_DARK = "#294b5c";
 const SKIN = "#efc29a";
 const SKIN_LIGHT = "#ffd9ad";
@@ -34,8 +35,9 @@ export function text(g: G, s: string, x: number, y: number, size = 16, color = "
   g.textBaseline = "middle";
   const gl = g as G & { letterSpacing?: string };
   if ("letterSpacing" in gl) gl.letterSpacing = `${spacing}px`;
-  if (maxWidth !== undefined) g.fillText(s, x, y, maxWidth);
-  else g.fillText(s, x, y);
+  const value = pixelTextValue(s);
+  if (maxWidth !== undefined) g.fillText(value, x, y, maxWidth);
+  else g.fillText(value, x, y);
   if ("letterSpacing" in gl) gl.letterSpacing = "0px";
 }
 
@@ -319,57 +321,11 @@ export function metalGrad(g: G, x0: number, x1: number, dark = false) {
 }
 
 // ---------- Bar equipment ----------
-export function drawBottle(g: G, x: number, baseY: number, h: number, color: string, label: string, angle = 0, fill = 0.8, pivotY?: number) {
-  const bw = h * 0.3, neckW = h * 0.085, bodyH = h * 0.58, shoulder = h * 0.12;
-  g.save();
-  const py = pivotY ?? baseY;
-  g.translate(x, py); g.rotate(angle); g.translate(0, baseY - py);
-  g.save();
-  g.beginPath();
-  g.roundRect(-bw / 2 + 2, -bodyH + 2, bw - 4, bodyH - 4, 4);
-  g.clip();
-  g.fillStyle = rgba(color, 0.9);
-  g.fillRect(-bw, -bodyH * fill, bw * 2, bodyH);
-  g.fillStyle = shade(color, -0.35);
-  g.globalAlpha = 0.65;
-  g.fillRect(bw * 0.18, -bodyH * fill, bw * 0.4, bodyH);
-  g.globalAlpha = 1;
-  g.restore();
-  const body = () => {
-    g.beginPath();
-    g.moveTo(-bw / 2, -6);
-    g.lineTo(-bw / 2, -bodyH);
-    g.quadraticCurveTo(-bw / 2, -bodyH - shoulder, -neckW / 2, -bodyH - shoulder * 1.2);
-    g.lineTo(-neckW / 2, -h * 0.94);
-    g.lineTo(neckW / 2, -h * 0.94);
-    g.lineTo(neckW / 2, -bodyH - shoulder * 1.2);
-    g.quadraticCurveTo(bw / 2, -bodyH - shoulder, bw / 2, -bodyH);
-    g.lineTo(bw / 2, -6);
-    g.quadraticCurveTo(bw / 2, 0, bw / 2 - 6, 0);
-    g.lineTo(-bw / 2 + 6, 0);
-    g.quadraticCurveTo(-bw / 2, 0, -bw / 2, -6);
-    g.closePath();
-  };
-  body();
-  g.fillStyle = "rgba(80,120,134,0.28)";
-  g.fill();
-  g.strokeStyle = INK; g.lineWidth = 2; g.stroke();
-  body();
-  g.strokeStyle = GLASS_MID; g.lineWidth = 0.7; g.stroke();
-  polygon(g, [[-bw / 2 + 3, -bodyH + 7], [-bw / 2 + 7, -bodyH + 4], [-bw / 2 + 7, -8], [-bw / 2 + 3, -8]], "rgba(215,238,233,0.58)", INK, 0);
-  g.fillStyle = metalGrad(g, -neckW / 2, neckW / 2);
-  g.fillRect(-neckW / 2 - 1, -h * 0.98, neckW + 2, h * 0.05);
-  g.strokeStyle = INK; g.lineWidth = 1; g.strokeRect(-neckW / 2 - 1, -h * 0.98, neckW + 2, h * 0.05);
-  polygon(g, [[-2, -h * 0.98], [-1, -h * 1.08], [3, -h * 1.08], [3, -h * 0.98]], "#a9c2c8", INK, 1);
-  g.fillStyle = "#f0e6c8";
-  g.fillRect(-bw / 2 + 4, -bodyH * 0.72, bw - 8, bodyH * 0.36);
-  g.strokeStyle = INK; g.lineWidth = 1; g.strokeRect(-bw / 2 + 4, -bodyH * 0.72, bw - 8, bodyH * 0.36);
-  g.fillStyle = "#c34f3d";
-  g.fillRect(-bw / 2 + 4, -bodyH * 0.72, bw - 8, 3);
-  const fs = Math.max(6, Math.min(bw * 0.17, 12));
-  const words = label.toUpperCase().split(" ");
-  words.slice(0, 3).forEach((wd, i) => text(g, wd, 0, -bodyH * 0.6 + i * fs * 1.1, fs, "#172633", "center", 800, 0, bw - 12));
-  g.restore();
+export function drawBottle(
+  g: G, x: number, baseY: number, h: number, color: string, label: string,
+  angle = 0, fill = 0.8, pivotY?: number, id = "",
+) {
+  drawBrandedBottle(g, x, baseY, h, color, label, angle, fill, pivotY, id);
 }
 
 /** Boston shaker: weighted tin + cheater tin, with blocky frost as it chills. */

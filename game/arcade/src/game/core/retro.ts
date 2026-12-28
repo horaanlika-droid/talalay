@@ -1,5 +1,6 @@
 import { ARTEM_PORTRAITS } from "./assets";
-import { MONO } from "./render";
+import { FONT, MONO } from "./render";
+import { pixelTextValue } from "./pixel";
 
 export type ArtemMood = keyof typeof ARTEM_PORTRAITS;
 type G = CanvasRenderingContext2D;
@@ -32,7 +33,24 @@ export function retroText(
   g.fillStyle = color;
   g.textAlign = align;
   g.textBaseline = "middle";
-  g.fillText(value, x, y);
+  g.fillText(pixelTextValue(value), x, y);
+}
+
+/** VT323 is the readable terminal face for instructions; Press Start 2P is for headlines. */
+export function terminalText(
+  g: G,
+  value: string,
+  x: number,
+  y: number,
+  size = 14,
+  color = "#eef3fb",
+  align: CanvasTextAlign = "center",
+) {
+  g.font = `400 ${size}px ${FONT}`;
+  g.fillStyle = color;
+  g.textAlign = align;
+  g.textBaseline = "middle";
+  g.fillText(pixelTextValue(value), x, y);
 }
 
 export interface RetroDialogueLine {
@@ -42,8 +60,26 @@ export interface RetroDialogueLine {
 }
 
 export function wrapRetroText(g: G, value: string, maxWidth: number, size: number) {
-  g.font = `700 ${size}px ${MONO}`;
-  const words = value.split(/\s+/).filter(Boolean);
+  g.font = `${size}px ${MONO}`;
+  const words = pixelTextValue(value).split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let line = "";
+  for (const word of words) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (line && g.measureText(candidate).width > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = candidate;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+export function wrapTerminalText(g: G, value: string, maxWidth: number, size: number) {
+  g.font = `400 ${size}px ${FONT}`;
+  const words = pixelTextValue(value).split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let line = "";
   for (const word of words) {
@@ -89,12 +125,12 @@ export function drawDialogueBox(
   g.clip();
   let cursor = y + 44;
   for (const line of lines) {
-    const size = line.size ?? 12;
+    const size = (line.size ?? 12) + 5;
     const color = line.color ?? "#eef3fb";
-    const wrapped = wrapRetroText(g, line.text, w - 28, size);
+    const wrapped = wrapTerminalText(g, line.text, w - 28, size);
     for (const part of wrapped) {
-      retroText(g, part, x + 14, cursor, size, color, "left");
-      cursor += size * 1.35;
+      terminalText(g, part, x + 14, cursor, size, color, "left");
+      cursor += size * 1.25;
     }
     cursor += 3;
   }
