@@ -1934,12 +1934,13 @@ main {
 }
 
 .footer__admin-link {
-  color: rgba(255, 255, 255, 0.52);
+  color: rgba(255, 255, 255, 0.32);
   text-decoration: underline;
   text-underline-offset: 3px;
+  transition: color 0.2s ease, opacity 0.2s ease;
 }
 .footer__admin-link:hover {
-  color: #fff;
+  color: rgba(255, 255, 255, 0.85);
 }
 
 /* ---------- Tab bar (mobile) ---------- */
