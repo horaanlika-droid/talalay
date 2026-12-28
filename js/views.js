@@ -680,7 +680,7 @@ export function productView(data, slug) {
             ? `<img class="pdp__figure" data-pdp-img src="${attr(img)}" alt="${attr(product.name)} — ${attr(
                 product.subtitle || ""
               )}" fetchpriority="high" decoding="async">`
-            : `<img class="pdp__figure" src="assets/brand/mark-chrome.png" alt="" style="height:min(30dvh,280px);opacity:.45">`
+            : `<img class="pdp__figure" src="assets/brand/ce-logo-chrome.png" alt="" style="height:min(30dvh,280px);opacity:.45">`
         }
         ${
           product.images.length > 1

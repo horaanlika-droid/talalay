@@ -98,7 +98,7 @@ function shellHTML() {
     <div class="nav__inner">
       <a class="nav__back" href="#/shop" data-nav-back aria-label="Back" hidden>${icon("chevronLeft")}</a>
       <a class="brand" href="#/" aria-label="Cocktail Embassy — home">
-        <img src="assets/brand/mark-dark.png" alt="Cocktail Embassy">
+        <img src="assets/brand/ce-logo-dark.png" alt="Cocktail Embassy">
       </a>
       <span class="nav__title" data-nav-title aria-hidden="true"></span>
       <nav class="nav__links" aria-label="Primary">
@@ -138,7 +138,7 @@ function footerHTML(data) {
   const c = s.contacts || {};
   return `<div class="footer__inner">
     <div class="footer__brand">
-      <img src="assets/brand/mark-chrome.png" alt="${attr(s.brand || "Cocktail Embassy")}">
+      <img src="assets/brand/ce-logo-chrome.png" alt="${attr(s.brand || "Cocktail Embassy")}">
       <p>${esc(s.about || "")}</p>
     </div>
     <div class="footer__col">

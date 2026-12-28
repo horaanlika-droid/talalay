@@ -712,7 +712,7 @@ function loginView() {
       <div class="admin admin--login">
         <div class="admin__shell">
           <div class="admin__login-card">
-            <img src="assets/brand/mark-chrome.png" alt="Cocktail Embassy" class="admin__logo">
+            <img src="assets/brand/ce-logo-chrome.png" alt="Cocktail Embassy" class="admin__logo">
             <h1 class="admin__h1">Админ-панель</h1>
             <p class="admin__subtitle">Управление каталогом, ценами, бегущими строками и настройками</p>
 
@@ -2116,7 +2116,7 @@ export function adminView(initialData) {
       <div class="admin admin--panel wrap">
         <header class="admin__shell-header">
           <div class="admin__shell-brand">
-            <img src="assets/brand/mark-chrome.png" alt="Cocktail Embassy" class="admin__logo">
+            <img src="assets/brand/ce-logo-chrome.png" alt="Cocktail Embassy" class="admin__logo">
             <div>
               <div class="admin__shell-title">Админ-панель</div>
               <div class="admin__mode-badge ${serverOnline ? "is-online" : ""}">
