@@ -5,7 +5,7 @@ import { initAudio, setMuted } from "./game/core/audio";
 import { ALL_GAMES } from "./game/minigames";
 import { COLLECTIONS } from "./game/data/catalog";
 import { applyRun, dailyCocktail, learn, loadSave, nextCollection, persist, todayKey, unlockedGlasses, type RunOutcome, type Save } from "./game/progress";
-import { Academy, Awards, Cabinet, GlassSprite, Games, Kicker, Scores, Showcase, SITE } from "./ui/screens";
+import { Academy, Awards, Cabinet, BottleShelf, GlassSprite, Games, Kicker, Scores, Showcase, SITE } from "./ui/screens";
 
 type Screen = "boot" | "menu" | "game" | "over" | "cabinet" | "academy" | "awards" | "scores" | "games";
 interface RunCfg { mode: Mode; practiceId?: string; key: number }
@@ -65,7 +65,7 @@ function Boot({ p }: { p: number }) {
       <div className="grid w-[min(86vw,460px)] justify-items-center gap-7">
         <img src={LOGO_URL} alt="Cocktail Embassy" className="ce-rise w-[min(62vw,300px)]" />
         <div className="relative h-px w-full bg-[#eef3fb]/10">
-          <span className="absolute inset-y-0 left-0 bg-gradient-to-r from-[#c8c8c8]/35 via-[#f2f2f2] to-white transition-[width] duration-500" style={{ width: `${Math.round(p * 100)}%` }} />
+          <span className="absolute inset-y-0 left-0 bg-[#f2f2f2]" style={{ width: `${Math.round(p * 100)}%` }} />
         </div>
         <Kicker>The Arcade</Kicker>
       </div>
@@ -96,6 +96,14 @@ function Menu({ save, onStart, go, onMute }: { save: Save; onStart: (m: Mode) =>
           <p className="mt-1 text-[11px] leading-snug text-white/55">{ALL_GAMES.length} bar emergencies. Keep the glasses calm.</p>
         </div>
       </div>
+      <section className="mt-3 border border-white/20 bg-[#05070d] p-3" aria-label="House back bar">
+        <Kicker className="text-center">Back bar · house bottles</Kicker>
+        <BottleShelf />
+        <div className="grid grid-cols-2 gap-3 text-center">
+          <p className="font-mono text-[9px] uppercase tracking-[0.08em] text-[#ffb0a8]">Campari · bitter aperitivo</p>
+          <p className="font-mono text-[9px] uppercase tracking-[0.08em] text-[#f2c14e]">Cointreau · orange liqueur</p>
+        </div>
+      </section>
       <button onClick={() => onStart("run")} className="mt-5 rounded-full bg-white py-4 text-[15px] font-semibold tracking-[-0.01em] text-[#050505] shadow-[0_0_40px_rgba(255,255,255,0.12)] active:scale-[0.98]">
         Start shift
       </button>

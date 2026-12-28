@@ -4,9 +4,18 @@ import { GRAVITY, clamp, levelForFraction, profileAt, shatter, rand } from "../c
 import { drawBean, drawBottle, drawGlass, drawWheel, metalGrad, surfaceInfo, text, rgba, shade } from "../core/render";
 import { COCKTAILS, INGREDIENTS } from "../data/catalog";
 import { K, hpx, isK, scene } from "./util";
+import { pixelText, pixelTextWidth } from "../core/pixel";
 
 const TAU = Math.PI * 2;
-const SPIRITS: [string, string][] = [["London Dry Gin", "#e9f1f4"], ["Rye Whiskey", "#a8551a"], ["Tequila", "#f3f0dc"], ["Campari", "#c3102b"], ["White Rum", "#f1f3ee"]];
+const SPIRITS: [string, string][] = [["London Dry Gin", "#e9f1f4"], ["Rye Whiskey", "#a8551a"], ["Tequila", "#f3f0dc"], ["Campari", "#c3102b"], ["Cointreau", "#f6a623"], ["White Rum", "#f1f3ee"]];
+const PICKER_LABELS: Record<string, string> = {
+  "Coffee Liqueur": "KAHLUA", "Fresh Espresso": "ESPRESSO", "Sugar Syrup": "SYRUP",
+  "Triple Sec": "TRIPLE", "Dry Vermouth": "DRY", "Sweet Vermouth": "VERMOUTH",
+  "White Cuban Rum": "RUM", "Tequila 100% Agave": "TEQUILA", "Angostura Bitters": "BITTERS",
+  "Fresh Lime Juice": "LIME", "Fresh Lemon Juice": "LEMON", "White Peach Purée": "PEACH",
+  "Egg White": "EGG WHITE", "Fresh Mint": "MINT",
+};
+const pickerLabel = (name: string) => PICKER_LABELS[name] || name.replace("Fresh ", "").replace("100% ", "").toUpperCase();
 
 function bottleCrash(ctx: Parameters<MiniGameDef["create"]>[0], x: number, y: number, color: string) {
   for (let i = 0; i < 26; i++) ctx.fx.add({ kind: "chip", x, y, vx: rand(-320, 320), vy: rand(-420, -80), life: rand(0.8, 1.4), size: rand(1.5, 3.5), color: i % 3 ? "rgba(40,52,48,0.95)" : "rgba(220,232,240,0.9)", floor: y + 6, bounce: 0.3, va: rand(-10, 10) });
@@ -333,11 +342,16 @@ export const wrongOrder: MiniGameDef = {
     const needed = ck.spec.filter((s) => s.amount !== "optional").map((s) => s.ing).slice(0, 4);
     const others = Object.keys(INGREDIENTS).filter((k) => !needed.includes(k) && !(needed.includes("bourbon") && k === "rye") && !(needed.includes("rye") && k === "bourbon"));
     const opts = [...needed];
+    // Keep the two hero back-bar bottles in the picker without changing any
+    // IBA recipe: Cointreau is a distractor unless a recipe explicitly uses it.
+    for (const hero of ["campari", "cointreau"]) {
+      if (!opts.includes(hero) && opts.length < 6) opts.push(hero);
+    }
     while (opts.length < 6) { const o = ctx.pick(others); if (!opts.includes(o)) opts.push(o); }
     for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(ctx.rng() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
     const chosen = new Set<string>();
     let mood: "calm" | "happy" | "angry" = "calm", mixFrac = 0, tm = 0;
-    const cell = (i: number) => ({ x: 70 + (i % 3) * 130, y: 360 + Math.floor(i / 3) * 170 });
+    const cell = (i: number) => ({ x: 70 + (i % 3) * 130, y: 320 + Math.floor(i / 3) * 180 });
     const choose = (i: number) => {
       if (ctx.done() || i < 0 || i >= opts.length) return;
       const id = opts[i];
@@ -364,20 +378,22 @@ export const wrongOrder: MiniGameDef = {
           const sel = chosen.has(id);
           g.fillStyle = sel ? "rgba(107,227,164,0.12)" : "rgba(238,243,251,0.04)";
           g.strokeStyle = sel ? "#6be3a4" : "rgba(238,243,251,0.12)";
-          g.beginPath(); g.roundRect(c.x - 58, c.y - 20, 116, 156, 14); g.fill(); g.stroke();
+          g.fillRect(c.x - 58, c.y - 20, 116, 170); g.strokeRect(c.x - 58, c.y - 20, 116, 170);
           if (id === "mint") {
             for (let k = 0; k < 6; k++) { g.fillStyle = shade("#3f9a4c", (k % 3) * 0.12); g.beginPath(); g.ellipse(c.x + Math.cos(k) * 14, c.y + 60 + Math.sin(k * 2) * 12, 12, 6, k, 0, TAU); g.fill(); }
           } else if (id === "sugar") {
             g.fillStyle = "#f5f3ee"; g.fillRect(c.x - 14, c.y + 46, 28, 28); g.fillStyle = "rgba(0,0,0,0.12)"; g.fillRect(c.x - 14, c.y + 66, 28, 8);
-          } else drawBottle(g, c.x, c.y + 108, 104, ing.color, ing.name.replace("Fresh ", "").replace("100% ", ""), 0, 0.75);
+          } else drawBottle(g, c.x, c.y + 130, 130, ing.color, ing.name.replace("Fresh ", "").replace("100% ", ""), 0, 0.75, undefined, id);
           text(g, String(i + 1), c.x - 44, c.y - 4, 10, "rgba(238,243,251,0.4)", "center", 700);
-          text(g, ing.name, c.x, c.y + 124, 9.5, sel ? "#6be3a4" : "rgba(238,243,251,0.75)", "center", 600);
+          const pickerName = pickerLabel(ing.name);
+          const pickerScale = pixelTextWidth(pickerName, 2) <= 108 ? 2 : 1;
+          pixelText(g, pickerName, c.x, c.y + 145, pickerScale, sel ? "#6be3a4" : "#d7e2ef");
         });
         g.fillStyle = "rgba(238,243,251,0.1)"; g.fillRect(150, 214, 226, 4);
         g.fillStyle = "#6be3a4"; g.fillRect(150, 214, 226 * mixFrac, 4);
         text(g, `${chosen.size} / ${needed.length} INGREDIENTS`, 263, 232, 9, "rgba(238,243,251,0.5)", "center", 600, 2);
       },
-      down(x, y) { opts.forEach((_, i) => { const c = cell(i); if (Math.abs(x - c.x) < 60 && y > c.y - 22 && y < c.y + 138) choose(i); }); },
+      down(x, y) { opts.forEach((_, i) => { const c = cell(i); if (Math.abs(x - c.x) < 60 && y > c.y - 22 && y < c.y + 152) choose(i); }); },
       key(k, d) { if (d && /^[1-6]$/.test(k)) choose(parseInt(k, 10) - 1); },
     };
   },

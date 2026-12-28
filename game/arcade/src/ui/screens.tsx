@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { GLASSES, glassBySlug, type Glass } from "../game/core/assets";
 import { drawGlass } from "../game/core/render";
+import { drawBrandedBottle } from "../game/core/bottles";
 import { COCKTAILS, COLLECTIONS, INGREDIENTS } from "../game/data/catalog";
 import { ACHIEVEMENTS, fetchGlobal, globalEnabled, todayKey, type Save, type ScoreEntry } from "../game/progress";
 import { ALL_GAMES } from "../game/minigames";
@@ -34,10 +35,13 @@ export function GlassSprite({ glass, width = 140, height = 160, liquid = false, 
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    c.width = Math.round(width * dpr);
-    c.height = Math.round(height * dpr);
+    // Render at half resolution and let CSS nearest-neighbour upscaling make
+    // the catalogue sprite match the arcade's hard pixel edges.
+    const dpr = 0.5;
+    c.width = Math.max(1, Math.round(width * dpr));
+    c.height = Math.max(1, Math.round(height * dpr));
     const g = c.getContext("2d")!;
+    g.imageSmoothingEnabled = false;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, width, height);
     const h = Math.min(height - 12, (width - 12) / glass.aspect);
@@ -62,7 +66,8 @@ export function Showcase({ glasses }: { glasses: Glass[] }) {
   useEffect(() => {
     const c = ref.current!;
     const g = c.getContext("2d")!;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    g.imageSmoothingEnabled = false;
+    const dpr = 0.5;
     const W = 260, H = 250;
     c.width = W * dpr; c.height = H * dpr;
     const ck = cocktailFor(gl);
@@ -72,14 +77,15 @@ export function Showcase({ glasses }: { glasses: Glass[] }) {
       const t = (now - t0) / 1000;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, W, H);
-      const r = g.createRadialGradient(W / 2, 40, 5, W / 2, 60, 200);
-      r.addColorStop(0, "rgba(235,242,250,0.10)"); r.addColorStop(1, "rgba(0,0,0,0)");
-      g.fillStyle = r; g.fillRect(0, 0, W, H);
+      g.fillStyle = "#07131d"; g.fillRect(0, 0, W, H);
+      g.fillStyle = "#111c2e"; g.fillRect(10, 10, W - 20, H - 20);
+      g.fillStyle = "#52647c"; g.fillRect(10, 10, W - 20, 2); g.fillRect(10, H - 12, W - 20, 2);
       const h = Math.min(190, 70 + gl.heightMm * 0.62);
-      const fl = Math.sin(t * 1.6) * 5 - 8;
+      const fl = Math.round(Math.sin(t * 1.6) * 5) - 8;
       const base = 214;
+      const shadow = Math.max(12, 46 - fl);
       g.fillStyle = "rgba(238,243,251,0.06)";
-      g.beginPath(); g.ellipse(W / 2, base + 4, 46 - fl, 5, 0, 0, Math.PI * 2); g.fill();
+      g.fillRect(W / 2 - shadow, base + 4, shadow * 2, 5);
       g.globalAlpha = Math.min(1, t * 2.5);
       drawGlass(g, gl, W / 2, base + fl, h, { liquid: ck ? { frac: 0.72, color: ck.color, alpha: ck.alpha, foam: ck.foam ? 0.03 : 0, foamColor: ck.foam, t, ice: ck.ice.includes("cube") || ck.ice.includes("Cubed") ? 2 : 0, iceKind: ck.ice.includes("Large") ? "big" : "cube" } : undefined });
       g.globalAlpha = 1;
@@ -98,6 +104,23 @@ export function Showcase({ glasses }: { glasses: Glass[] }) {
       </p>
     </div>
   );
+}
+
+/** Two large, readable hero bottles for the menu's back-bar shelf. */
+export function BottleShelf() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const g = c.getContext("2d")!;
+    g.imageSmoothingEnabled = false;
+    g.fillStyle = "#07131d"; g.fillRect(0, 0, 300, 170);
+    g.fillStyle = "#111c2e"; g.fillRect(4, 4, 292, 162);
+    g.fillStyle = "#52647c"; g.fillRect(4, 4, 292, 2); g.fillRect(4, 154, 292, 2);
+    drawBrandedBottle(g, 75, 153, 145, "#c3102b", "Campari", 0, 0.82, undefined, "campari");
+    drawBrandedBottle(g, 225, 153, 145, "#f6a623", "Cointreau", 0, 0.82, undefined, "cointreau");
+  }, []);
+  return <canvas ref={ref} width={300} height={170} className="mx-auto block w-full max-w-[300px]" aria-label="Campari and Cointreau back-bar bottles" />;
 }
 
 function Spec({ k, v }: { k: string; v: string }) {

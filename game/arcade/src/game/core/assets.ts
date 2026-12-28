@@ -1,8 +1,8 @@
 import { GLASS_DATA, type GlassData } from "../data/glassData";
-import logoUrl from "../../assets/brand/ce-logo-chrome.webp";
-import artemNeutralUrl from "../../assets/brand/artem-32bit.png";
-import artemHappyUrl from "../../assets/brand/artem-32bit-happy.png";
-import artemShockUrl from "../../assets/brand/artem-32bit-shock.png";
+import logoUrl from "../../assets/brand/ce-logo-pixel.png";
+import artemNeutralUrl from "../../assets/brand/artem-32bit-pixel.png";
+import artemHappyUrl from "../../assets/brand/artem-32bit-happy-pixel.png";
+import artemShockUrl from "../../assets/brand/artem-32bit-shock-pixel.png";
 
 export interface Glass extends GlassData {}
 

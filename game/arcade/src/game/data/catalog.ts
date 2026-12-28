@@ -38,6 +38,9 @@ export const INGREDIENTS: Record<string, Ingredient> = {
   whiteRum: { id: "whiteRum", name: "White Cuban Rum", color: "#f1f3ee", kind: "spirit" },
   tequila: { id: "tequila", name: "Tequila 100% Agave", color: "#f3f0dc", kind: "spirit" },
   tripleSec: { id: "tripleSec", name: "Triple Sec", color: "#f6efe0", kind: "liqueur" },
+  // Cointreau is a branded orange liqueur served on the back bar. Keep the
+  // IBA Margarita's generic Triple Sec spec unchanged; this is a separate shelf item.
+  cointreau: { id: "cointreau", name: "Cointreau", color: "#f6a623", kind: "liqueur" },
   vodka: { id: "vodka", name: "Vodka", color: "#eef3f7", kind: "spirit" },
   kahlua: { id: "kahlua", name: "Coffee Liqueur", color: "#2b140a", kind: "liqueur" },
   espresso: { id: "espresso", name: "Fresh Espresso", color: "#2a160b", kind: "fresh" },

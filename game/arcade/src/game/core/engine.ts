@@ -1,8 +1,9 @@
 import { GLASSES, glassBySlug, type Glass } from "./assets";
 import { Particles, clamp } from "./physics";
 import { sfx, initAudio } from "./audio";
-import { drawBackdrop, text, drawGlass } from "./render";
+import { drawBackdrop, text, drawGlass, FONT } from "./render";
 import { drawArtem, drawDialogueBox, retroText, wrapRetroText } from "./retro";
+import { drawPixelCursor } from "./pixel";
 import type { Ctx, MiniGame, MiniGameDef } from "./types";
 import { COCKTAILS, pickLine, type Cocktail } from "../data/catalog";
 
@@ -48,11 +49,12 @@ export class Engine {
   learned = new Set<string>();
   ended = false;
   lifeGlass: Glass;
+  pointerX = 0; pointerY = 0; pointerDown = false; pointerVisible = false;
   private listeners: [EventTarget, string, EventListener][] = [];
 
   constructor(public canvas: HTMLCanvasElement, public o: EngineOpts) {
     this.g = canvas.getContext("2d")!;
-    this.g.imageSmoothingEnabled = true;
+    this.g.imageSmoothingEnabled = false;
     this.rng = mulberry32(hashStr(o.seed || String(Math.random())));
     this.lifeGlass = glassBySlug("the-usual-rocks");
   }
@@ -61,10 +63,11 @@ export class Engine {
     initAudio();
     const on = (t: EventTarget, n: string, f: EventListener) => { t.addEventListener(n, f, { passive: false } as AddEventListenerOptions); this.listeners.push([t, n, f]); };
     on(window, "resize", () => this.resize());
-    on(this.canvas, "pointerdown", ((e: PointerEvent) => { e.preventDefault(); initAudio(); this.canvas.setPointerCapture?.(e.pointerId); const p = this.toL(e); this.pdown(p.x, p.y); }) as EventListener);
-    on(this.canvas, "pointermove", ((e: PointerEvent) => { const p = this.toL(e); if (this.state === "play" && !this.paused) this.cur?.game.move?.(p.x, p.y); }) as EventListener);
-    on(this.canvas, "pointerup", ((e: PointerEvent) => { const p = this.toL(e); if (this.state === "play" && !this.paused) this.cur?.game.up?.(p.x, p.y); }) as EventListener);
-    on(this.canvas, "pointercancel", ((e: PointerEvent) => { const p = this.toL(e); this.cur?.game.up?.(p.x, p.y); }) as EventListener);
+    on(this.canvas, "pointerdown", ((e: PointerEvent) => { e.preventDefault(); initAudio(); this.canvas.setPointerCapture?.(e.pointerId); const p = this.toL(e); this.pointerX = p.x; this.pointerY = p.y; this.pointerDown = true; this.pointerVisible = true; this.pdown(p.x, p.y); }) as EventListener);
+    on(this.canvas, "pointermove", ((e: PointerEvent) => { const p = this.toL(e); this.pointerX = p.x; this.pointerY = p.y; this.pointerVisible = true; if (this.state === "play" && !this.paused) this.cur?.game.move?.(p.x, p.y); }) as EventListener);
+    on(this.canvas, "pointerup", ((e: PointerEvent) => { const p = this.toL(e); this.pointerX = p.x; this.pointerY = p.y; this.pointerDown = false; if (this.state === "play" && !this.paused) this.cur?.game.up?.(p.x, p.y); }) as EventListener);
+    on(this.canvas, "pointercancel", ((e: PointerEvent) => { const p = this.toL(e); this.pointerX = p.x; this.pointerY = p.y; this.pointerDown = false; this.cur?.game.up?.(p.x, p.y); }) as EventListener);
+    on(this.canvas, "pointerleave", () => { this.pointerVisible = false; this.pointerDown = false; });
     on(window, "keydown", ((e: KeyboardEvent) => this.keyEv(e, true)) as EventListener);
     on(window, "keyup", ((e: KeyboardEvent) => this.keyEv(e, false)) as EventListener);
     this.resize();
@@ -92,9 +95,12 @@ export class Engine {
 
   resize() {
     const r = this.canvas.parentElement!.getBoundingClientRect();
-    this.dpr = Math.min(2.5, window.devicePixelRatio || 1);
-    this.canvas.width = Math.round(r.width * this.dpr);
-    this.canvas.height = Math.round(r.height * this.dpr);
+    // A fixed 540p world grid keeps the pixel art crisp while leaving enough
+    // resolution for ingredient names and bartender instructions to remain legible.
+    this.dpr = Math.min(1, 540 / r.height);
+    this.canvas.width = Math.max(1, Math.round(r.width * this.dpr));
+    this.canvas.height = Math.max(1, Math.round(r.height * this.dpr));
+    this.g.imageSmoothingEnabled = false;
     this.scale = Math.min(r.width / this.W, r.height / this.H);
     this.ox = (r.width - this.W * this.scale) / 2;
     this.oy = (r.height - this.H * this.scale) / 2;
@@ -288,6 +294,7 @@ export class Engine {
     if (this.state === "result" && c) this.drawResult(g, c);
     if (this.state === "levelup") this.drawLevelUp(g);
     if (this.state === "over") this.drawOver(g);
+    if (this.pointerVisible) drawPixelCursor(g, this.pointerX, this.pointerY, this.pointerDown);
     g.restore();
   }
 
@@ -413,7 +420,7 @@ export class Engine {
 }
 
 export function wrapText(g: CanvasRenderingContext2D, s: string, x: number, y: number, maxW: number, size: number, color: string) {
-  g.font = `500 ${size}px ui-sans-serif, -apple-system, "SF Pro Text", "Segoe UI", sans-serif`;
+  g.font = `400 ${size}px ${FONT}`;
   const words = s.split(" ");
   const lines: string[] = [];
   let line = "";
