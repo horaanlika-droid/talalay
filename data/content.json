@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "updatedAt": "2026-12-28T18:33:23.417Z",
+  "updatedAt": "2026-12-28T18:39:28.995Z",
   "settings": {
     "brand": "Cocktail Embassy",
     "tagline": "Hand-blown glassware for the modern bar.",
@@ -13,16 +13,12 @@
       "+971 56 238 8262",
       "Telegram @arttalalay",
       "Dispatch in 2–4 days",
-      "Breakage replaced free",
-      "ART GLASS for these with taste",
-      "Each of drink deserve ART GLASS"
+      "Breakage replaced free"
     ],
     "marquee": [
       "Worldwide delivery",
       "The toughest glassware, ready for hard service",
-      "Acids, enzymes and top-grade inventory",
-      "ART GLASS for these with taste",
-      "Each of drink deserve ART GLASS"
+      "Acids, enzymes and top-grade inventory"
     ],
     "currency": "AED",
     "locale": "en-AE",
@@ -153,58 +149,65 @@
     {
       "slug": "retro-asia",
       "name": "Retro Asia",
-      "blurb": "Cocktail, highball, rocks and shot glasses",
+      "blurb": "Cocktail and highball glasses",
       "sort": 4,
       "cover": "covers/collection-retro-asia/cover.webp"
+    },
+    {
+      "slug": "retro-asia-engraved",
+      "name": "Retro Asia Engraved",
+      "blurb": "Engraved rocks and highball glasses",
+      "sort": 5,
+      "cover": "covers/collection-retro-asia-engraved/cover.webp"
     },
     {
       "slug": "shorties",
       "name": "Shorties",
       "blurb": "Mini Martini, Daisy Coupe, Lil' Nora and Modern Margo",
-      "sort": 5,
+      "sort": 6,
       "cover": "covers/collection-shorties/cover.webp"
     },
     {
       "slug": "coupethini",
       "name": "Coupethini",
       "blurb": "The Coupethini coupe · 145 ml",
-      "sort": 6,
+      "sort": 7,
       "cover": "covers/collection-coupethini/cover.webp"
     },
     {
       "slug": "tokyo",
       "name": "Tokyo",
       "blurb": "Tapered highball and rocks",
-      "sort": 7,
+      "sort": 8,
       "cover": "covers/collection-tokyo/cover.webp"
     },
     {
       "slug": "the-usual",
       "name": "The Usual",
       "blurb": "Straight-wall highball and rocks",
-      "sort": 8,
+      "sort": 9,
       "cover": "covers/collection-the-usual/cover.webp"
     },
     {
       "slug": "bellini-baby",
       "name": "Bellini Baby",
       "blurb": "Baby-format wine goblet on a pulled stem",
-      "sort": 9,
+      "sort": 10,
       "cover": "covers/collection-bellini-baby/cover.webp"
     },
     {
       "slug": "essences",
       "name": "Essences",
       "blurb": "Ten flavours, dosed by the drop",
-      "sort": 10,
-      "cover": "covers/collection-essences/cover.jpg"
+      "sort": 11,
+      "cover": "covers/collection-essences/cover.jpg?v=ebbc0cf7"
     },
     {
       "slug": "acids",
       "name": "Acids & Essentials",
       "blurb": "Acids, enzymes, eco straws",
-      "sort": 11,
-      "cover": "covers/collection-acids/cover.jpg"
+      "sort": 12,
+      "cover": "covers/collection-acids/cover.jpg?v=d1400049"
     }
   ],
   "products": [
@@ -339,58 +342,6 @@
       "priceUsd": 6.8
     },
     {
-      "slug": "retro-asia-rocks-glass",
-      "name": "Retro Asia Rocks Glass",
-      "subtitle": "Retro Asia · 270 ml",
-      "description": "The house classic: fine walls, a straight taper and a foot that finds the table by itself.",
-      "price": 25,
-      "volume": "270 ml",
-      "collectionSlug": "retro-asia",
-      "badge": "",
-      "featured": false,
-      "inStock": true,
-      "sort": 6,
-      "images": [
-        "glasses/retro-asia-rocks-glass/photo.webp"
-      ],
-      "specs": {
-        "Capacity": "270 ml",
-        "Material": "Lead-free crystal",
-        "Craft": "Hand blowing",
-        "Height": "80 mm",
-        "Diameter": "73 mm",
-        "Code": "AG0012",
-        "Origin": "Hand-blown in China"
-      },
-      "priceUsd": 6.8
-    },
-    {
-      "slug": "retro-asia-shot-glass",
-      "name": "Retro Asia Shot Glass",
-      "subtitle": "Retro Asia · 40 ml",
-      "description": "The house classic in shot format: fine walls, a straight taper and a foot that finds the table by itself.",
-      "price": 20,
-      "volume": "40 ml",
-      "collectionSlug": "retro-asia",
-      "badge": "",
-      "featured": false,
-      "inStock": true,
-      "sort": 7,
-      "images": [
-        "glasses/retro-asia-shot-glass/photo.webp"
-      ],
-      "specs": {
-        "Capacity": "40 ml",
-        "Material": "Lead-free crystal",
-        "Craft": "Hand blowing",
-        "Height": "60 mm",
-        "Diameter": "45 mm",
-        "Code": "AG0040",
-        "Origin": "Hand-blown in China"
-      },
-      "priceUsd": 5.45
-    },
-    {
       "slug": "bullet-chalet-glass",
       "name": "Bullet Chalet Glass",
       "subtitle": "Bullet · 210 ml",
@@ -443,32 +394,6 @@
       "priceUsd": 6.8
     },
     {
-      "slug": "flowers-cocktail-glass",
-      "name": "Flowers Cocktail Glass",
-      "subtitle": "Flowers · 150 ml",
-      "description": "A flared bowl that opens like a petal; built for aromatic, floral serves.",
-      "price": 30,
-      "volume": "150 ml",
-      "collectionSlug": "flowers",
-      "badge": "",
-      "featured": false,
-      "inStock": true,
-      "sort": 9,
-      "images": [
-        "glasses/flowers-cocktail-glass/photo.webp?v=8f08cb37"
-      ],
-      "specs": {
-        "Capacity": "150 ml",
-        "Material": "Lead-free crystal",
-        "Craft": "Hand blowing",
-        "Height": "190 mm",
-        "Diameter": "85 mm",
-        "Code": "AG0002",
-        "Origin": "Hand-blown in China"
-      },
-      "priceUsd": 8.2
-    },
-    {
       "slug": "bullet-highball-glass",
       "name": "Bullet Highball Glass",
       "subtitle": "Bullet · 410 ml",
@@ -493,6 +418,32 @@
         "Origin": "Hand-blown in China"
       },
       "priceUsd": 6.8
+    },
+    {
+      "slug": "flowers-cocktail-glass",
+      "name": "Flowers Cocktail Glass",
+      "subtitle": "Flowers · 150 ml",
+      "description": "A flared bowl that opens like a petal; built for aromatic, floral serves.",
+      "price": 30,
+      "volume": "150 ml",
+      "collectionSlug": "flowers",
+      "badge": "",
+      "featured": false,
+      "inStock": true,
+      "sort": 11,
+      "images": [
+        "glasses/flowers-cocktail-glass/photo.webp?v=8f08cb37"
+      ],
+      "specs": {
+        "Capacity": "150 ml",
+        "Material": "Lead-free crystal",
+        "Craft": "Hand blowing",
+        "Height": "190 mm",
+        "Diameter": "85 mm",
+        "Code": "AG0002",
+        "Origin": "Hand-blown in China"
+      },
+      "priceUsd": 8.2
     },
     {
       "slug": "flowers-rocks-glass",
@@ -671,10 +622,10 @@
     {
       "slug": "bellini-baby",
       "name": "Bellini Baby",
-      "subtitle": "Hand-Blown Crystal · Wine Goblet · 180 ml",
+      "subtitle": "Hand-Blown Crystal · Wine Goblet",
       "description": "A baby-format wine goblet: an elongated tulip bowl on a long pulled stem, made for aromatic serves without the weight of a full burgundy glass.",
       "price": 30,
-      "volume": "180 ml",
+      "volume": "",
       "collectionSlug": "bellini-baby",
       "badge": "New",
       "featured": false,
@@ -684,37 +635,9 @@
         "glasses/bellini-baby/photo.webp?v=7a8686a3"
       ],
       "specs": {
-        "Capacity": "180 ml",
         "Material": "Lead-free crystal",
         "Craft": "Hand blowing",
-        "Height": "180 mm",
         "Code": "AG0035",
-        "Origin": "Hand-blown in China"
-      },
-      "priceUsd": 8.2
-    },
-    {
-      "slug": "the-one-wine-glass",
-      "name": "The One",
-      "subtitle": "Hand-Blown Crystal · Wine Glass · 250 ml",
-      "description": "Elegant wine glass with a refined bowl shape, perfect for both red and white wines. The one glass that does it all.",
-      "price": 30,
-      "volume": "250 ml",
-      "collectionSlug": "bellini-baby",
-      "badge": "New",
-      "featured": true,
-      "inStock": true,
-      "sort": 20,
-      "images": [
-        "glasses/the-one-wine-glass/photo.webp"
-      ],
-      "specs": {
-        "Capacity": "250 ml",
-        "Material": "Lead-free crystal",
-        "Craft": "Hand blowing",
-        "Height": "200 mm",
-        "Diameter": "75 mm",
-        "Code": "AG0042",
         "Origin": "Hand-blown in China"
       },
       "priceUsd": 8.2
@@ -722,15 +645,15 @@
     {
       "slug": "tokyo-highball",
       "name": "Tokyo Highball",
-      "subtitle": "Hand-Blown Crystal · Tapered Highball · 350 ml",
+      "subtitle": "Hand-Blown Crystal · Tapered Highball",
       "description": "A tapered highball with a clean flare to the rim — long drinks and collins with plenty of room for ice.",
       "price": 25,
-      "volume": "350 ml",
+      "volume": "",
       "collectionSlug": "tokyo",
       "badge": "New",
       "featured": false,
       "inStock": true,
-      "sort": 21,
+      "sort": 20,
       "images": [
         "glasses/tokyo-highball/photo.webp?v=898ce189",
         "glasses/tokyo-highball/nov.webp?v=c2f5ec37"
@@ -746,51 +669,22 @@
     {
       "slug": "tokyo-rocks",
       "name": "Tokyo Rocks",
-      "subtitle": "Hand-Blown Crystal · Tapered Rocks · 270 ml",
+      "subtitle": "Hand-Blown Crystal · Tapered Rocks",
       "description": "The short sibling of the Tokyo highball: the same tapered wall, sized for rocks pours and neat serves.",
       "price": 25,
-      "volume": "270 ml",
+      "volume": "",
       "collectionSlug": "tokyo",
       "badge": "New",
       "featured": false,
       "inStock": true,
-      "sort": 22,
+      "sort": 21,
       "images": [
         "glasses/tokyo-rocks/photo.webp?v=5edb62ba"
       ],
       "specs": {
-        "Capacity": "270 ml",
         "Material": "Lead-free crystal",
         "Craft": "Hand blowing",
-        "Height": "80 mm",
-        "Diameter": "73 mm",
         "Code": "AG0037",
-        "Origin": "Hand-blown in China"
-      },
-      "priceUsd": 6.8
-    },
-    {
-      "slug": "tokyo-rocks-small",
-      "name": "Tokyo Rocks Small",
-      "subtitle": "Hand-Blown Crystal · Tapered Rocks · 200 ml",
-      "description": "The compact sibling of the Tokyo rocks: the same tapered wall, sized for smaller rocks pours and neat serves.",
-      "price": 25,
-      "volume": "200 ml",
-      "collectionSlug": "tokyo",
-      "badge": "New",
-      "featured": false,
-      "inStock": true,
-      "sort": 23,
-      "images": [
-        "glasses/tokyo-rocks/photo.webp?v=5edb62ba"
-      ],
-      "specs": {
-        "Capacity": "200 ml",
-        "Material": "Lead-free crystal",
-        "Craft": "Hand blowing",
-        "Height": "70 mm",
-        "Diameter": "65 mm",
-        "Code": "AG0041",
         "Origin": "Hand-blown in China"
       },
       "priceUsd": 6.8
@@ -798,15 +692,15 @@
     {
       "slug": "the-usual-highball",
       "name": "The Usual Highball",
-      "subtitle": "Hand-Blown Crystal · Straight Highball · 350 ml",
+      "subtitle": "Hand-Blown Crystal · Straight Highball",
       "description": "The usual highball, done properly: straight walls, a solid base and room for a long, cold serve.",
       "price": 25,
-      "volume": "350 ml",
+      "volume": "",
       "collectionSlug": "the-usual",
       "badge": "New",
       "featured": false,
       "inStock": true,
-      "sort": 23,
+      "sort": 22,
       "images": [
         "glasses/the-usual-highball/photo.webp?v=182f285d"
       ],
@@ -821,15 +715,15 @@
     {
       "slug": "the-usual-rocks",
       "name": "The Usual Rocks",
-      "subtitle": "Hand-Blown Crystal · Straight Rocks · 300 ml",
+      "subtitle": "Hand-Blown Crystal · Straight Rocks",
       "description": "The usual rocks glass: straight walls and a weighted base for spirit-forward serves and slow ice.",
       "price": 25,
-      "volume": "300 ml",
+      "volume": "",
       "collectionSlug": "the-usual",
       "badge": "New",
       "featured": false,
       "inStock": true,
-      "sort": 24,
+      "sort": 23,
       "images": [
         "glasses/the-usual-rocks/photo.webp?v=40d79291",
         "glasses/the-usual-rocks/nov.webp?v=82ef6cb9"
