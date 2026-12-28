@@ -45,6 +45,7 @@ export const icons = {
   lock: s('<rect x="5" y="11" width="14" height="9.5" rx="2.2"/><path d="M8 11V7.8a4 4 0 0 1 8 0V11"/>'),
   globe: s('<circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8"/><path d="M12 3.4a13 13 0 0 1 0 17.2"/><path d="M12 3.4a13 13 0 0 0 0 17.2"/>'),
   refresh: s('<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/>'),
+  game: s('<rect x="3" y="6.8" width="18" height="10.4" rx="4.2"/><path d="M8.2 10.2v3.6"/><path d="M6.4 12H10"/><circle cx="15.2" cy="11" r="0.8" fill="currentColor" stroke="none"/><circle cx="17.2" cy="13" r="0.8" fill="currentColor" stroke="none"/>'),
 };
 
 export const icon = (name) => icons[name] || "";

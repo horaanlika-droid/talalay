@@ -1166,6 +1166,42 @@ export function infoView(data) {
   };
 }
 
+/* -------------------------------------------------------------- arcade */
+
+export function arcadeView(data) {
+  const settings = data.settings || {};
+  const html = `
+    <div class="wrap arcade-page">
+      <section class="arcade-shell">
+        <div class="arcade-head">
+          <div>
+            <span class="kicker">Cocktail Embassy · Lounge</span>
+            <h1 class="h2" style="margin:6px 0 0">Mini-games</h1>
+          </div>
+          <a class="btn btn--ghost" href="game/index.html" target="_blank" rel="noopener">
+            Full screen ${icon("arrowUpRight")}
+          </a>
+        </div>
+        <div class="arcade-frame-wrap">
+          <iframe
+            class="arcade-frame"
+            src="game/index.html"
+            title="Cocktail Embassy Mini-games"
+            allow="autoplay; fullscreen"
+            loading="eager"
+          ></iframe>
+        </div>
+      </section>
+    </div>`;
+
+  return {
+    title: `Mini-games — ${settings.brand || "Cocktail Embassy"}`,
+    navTitle: "Mini-games",
+    html,
+    theme: "dark-top",
+  };
+}
+
 /* ------------------------------------------------------------------- 404 */
 
 export function notFoundView(data) {
