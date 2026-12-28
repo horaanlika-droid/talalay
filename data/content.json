@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "updatedAt": "2026-12-23T22:39:38.040Z",
+  "updatedAt": "2026-12-28T18:33:23.417Z",
   "settings": {
     "brand": "Cocktail Embassy",
     "tagline": "Hand-blown glassware for the modern bar.",
@@ -122,9 +122,9 @@
       }
     ],
     "covers": {
-      "homeCraft": "covers/home-craft/cover.webp?v=d0629657",
+      "homeCraft": "covers/home-craft/cover.jpg?v=a72dd81b",
       "infoBanner": "covers/info-banner/cover.webp?v=e094656c",
-      "infoStory": "covers/info-story/cover.webp?v=77f47efd",
+      "infoStory": "covers/info-story/cover.jpg?v=0d4c8d74",
       "ogShare": "covers/og-share/cover.jpg?v=ee619c47"
     }
   },
@@ -197,14 +197,14 @@
       "name": "Essences",
       "blurb": "Ten flavours, dosed by the drop",
       "sort": 10,
-      "cover": "covers/collection-essences/cover.webp"
+      "cover": "covers/collection-essences/cover.jpg"
     },
     {
       "slug": "acids",
       "name": "Acids & Essentials",
       "blurb": "Acids, enzymes, eco straws",
       "sort": 11,
-      "cover": "covers/collection-acids/cover.webp"
+      "cover": "covers/collection-acids/cover.jpg"
     }
   ],
   "products": [
@@ -443,32 +443,6 @@
       "priceUsd": 6.8
     },
     {
-      "slug": "bullet-highball-glass",
-      "name": "Bullet Highball Glass",
-      "subtitle": "Bullet · 410 ml",
-      "description": "Tall-sided chalet shapes, weighted at the base for a low centre of gravity.",
-      "price": 25,
-      "volume": "410 ml",
-      "collectionSlug": "bullet",
-      "badge": "",
-      "featured": false,
-      "inStock": true,
-      "sort": 10,
-      "images": [
-        "glasses/bullet-highball-glass/photo.webp?v=17ec568a"
-      ],
-      "specs": {
-        "Capacity": "410 ml",
-        "Material": "Lead-free crystal",
-        "Craft": "Hand blowing",
-        "Height": "133 mm",
-        "Diameter": "74 mm",
-        "Code": "AG0009",
-        "Origin": "Hand-blown in China"
-      },
-      "priceUsd": 6.8
-    },
-    {
       "slug": "flowers-cocktail-glass",
       "name": "Flowers Cocktail Glass",
       "subtitle": "Flowers · 150 ml",
@@ -493,6 +467,32 @@
         "Origin": "Hand-blown in China"
       },
       "priceUsd": 8.2
+    },
+    {
+      "slug": "bullet-highball-glass",
+      "name": "Bullet Highball Glass",
+      "subtitle": "Bullet · 410 ml",
+      "description": "Tall-sided chalet shapes, weighted at the base for a low centre of gravity.",
+      "price": 25,
+      "volume": "410 ml",
+      "collectionSlug": "bullet",
+      "badge": "",
+      "featured": false,
+      "inStock": true,
+      "sort": 10,
+      "images": [
+        "glasses/bullet-highball-glass/photo.webp?v=17ec568a"
+      ],
+      "specs": {
+        "Capacity": "410 ml",
+        "Material": "Lead-free crystal",
+        "Craft": "Hand blowing",
+        "Height": "133 mm",
+        "Diameter": "74 mm",
+        "Code": "AG0009",
+        "Origin": "Hand-blown in China"
+      },
+      "priceUsd": 6.8
     },
     {
       "slug": "flowers-rocks-glass",
