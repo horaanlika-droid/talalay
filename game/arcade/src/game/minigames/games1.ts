@@ -169,7 +169,10 @@ export const perfectPour: MiniGameDef = {
         g.translate(s.x + 4, s.y);
         g.rotate(-0.25 - tilt * 1.55);
         g.fillStyle = metalGrad(g, 0, 50);
-        g.beginPath(); g.moveTo(0, -24); g.lineTo(96, -32); g.lineTo(96, 32); g.lineTo(0, 24); g.closePath(); g.fill();
+        g.strokeStyle = "#102633"; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(0, -24); g.lineTo(96, -32); g.lineTo(96, 32); g.lineTo(0, 24); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = "rgba(215,238,233,0.42)";
+        g.beginPath(); g.moveTo(8, -18); g.lineTo(86, -25); g.lineTo(86, -17); g.lineTo(8, -10); g.closePath(); g.fill();
         drawStrainer(g, -2, 0, 56, Math.PI / 2);
         g.restore();
         drawHand(g, s.x + 70, s.y - 30 - tilt * 20, 46, false, -0.6 - tilt);
@@ -304,12 +307,14 @@ export const citrusEscape: MiniGameDef = {
         g.fillStyle = metalGrad(g, 0, edgeX, true);
         g.fillRect(0, topY, edgeX, 12);
         g.fillStyle = "rgba(238,243,251,0.5)"; g.fillRect(0, topY, edgeX, 1);
-        g.fillStyle = "#0b0c0e"; g.fillRect(0, topY + 12, edgeX - 6, floor - 40 - topY - 12);
+        g.fillStyle = "#0a1219"; g.fillRect(0, topY + 12, edgeX - 6, floor - 40 - topY - 12);
+        g.fillStyle = "#294b5c"; g.fillRect(0, topY + 12, edgeX - 6, 2);
         for (const f of fruits) drawCitrus(g, f.kind, f.b.x, f.b.y, f.b.r, f.b.a);
         const bx = bin.x;
         g.fillStyle = metalGrad(g, bx - 50, bx + 50);
         g.beginPath(); g.moveTo(bx - 50, binY - 10); g.lineTo(bx + 50, binY - 10); g.lineTo(bx + 42, binY + 26); g.lineTo(bx - 42, binY + 26); g.closePath(); g.fill();
-        g.fillStyle = "rgba(255,255,255,0.6)"; g.fillRect(bx - 50, binY - 10, 100, 2);
+        g.strokeStyle = "#102633"; g.lineWidth = 2; g.stroke();
+        g.fillStyle = "rgba(215,238,233,0.6)"; g.fillRect(bx - 50, binY - 10, 100, 2);
         text(g, `${caught} / ${need}`, ctx.W / 2, 96, 15, "rgba(238,243,251,0.8)", "center", 700, 1);
       },
       down(x) { target = x; },

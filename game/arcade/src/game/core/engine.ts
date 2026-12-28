@@ -1,7 +1,8 @@
 import { GLASSES, glassBySlug, type Glass } from "./assets";
 import { Particles, clamp } from "./physics";
 import { sfx, initAudio } from "./audio";
-import { drawBackdrop, text, drawBean, drawGlass, MONO } from "./render";
+import { drawBackdrop, text, drawGlass } from "./render";
+import { drawArtem, drawDialogueBox, retroText, wrapRetroText } from "./retro";
 import type { Ctx, MiniGame, MiniGameDef } from "./types";
 import { COCKTAILS, pickLine, type Cocktail } from "../data/catalog";
 
@@ -51,6 +52,7 @@ export class Engine {
 
   constructor(public canvas: HTMLCanvasElement, public o: EngineOpts) {
     this.g = canvas.getContext("2d")!;
+    this.g.imageSmoothingEnabled = true;
     this.rng = mulberry32(hashStr(o.seed || String(Math.random())));
     this.lifeGlass = glassBySlug("the-usual-rocks");
   }
@@ -177,6 +179,11 @@ export class Engine {
 
   toPlay() { if (this.state === "intro") { this.state = "play"; this.stateT = 0; } }
 
+  private introDuration() {
+    if (this.played === 0) return 3.8;
+    return this.level > 3 ? 1.8 : 2.4;
+  }
+
   finish(outcome: "win" | "fail", perfect: boolean, reason?: string) {
     const c = this.cur;
     if (!c || c.outcome || this.state !== "play") return;
@@ -215,8 +222,7 @@ export class Engine {
     this.stateT += dt;
     const c = this.cur;
     if (this.state === "intro") {
-      const introDur = this.level > 3 ? 1.15 : 1.5;
-      if (this.stateT > introDur) this.toPlay();
+      if (this.stateT > this.introDuration()) this.toPlay();
     } else if (this.state === "play" && c) {
       c.t += dt;
       c.game.update(dt, c.t);
@@ -229,16 +235,16 @@ export class Engine {
       }
     } else if (this.state === "result" && c) {
       c.game.update(dt, c.t + this.stateT);
-      if (this.stateT > 1.75) {
+      if (this.stateT > 2.4) {
         const dailyDone = this.o.mode === "daily" && this.played >= (this.o.dailyLength || 10);
         if (this.lives <= 0 || dailyDone) { this.state = "over"; this.stateT = 0; sfx.gameOver(); }
         else if (this.played % 5 === 0 && this.o.mode !== "practice") { this.level++; this.state = "levelup"; this.stateT = 0; sfx.levelUp(); }
         else this.next();
       }
     } else if (this.state === "levelup") {
-      if (this.stateT > 1.6) this.next();
+      if (this.stateT > 2.6) this.next();
     } else if (this.state === "over") {
-      if (this.stateT > 1.9 && !this.ended) {
+      if (this.stateT > 4 && !this.ended) {
         this.ended = true;
         this.o.onEnd(this.summary(this.o.mode === "daily" && this.lives > 0));
       }
@@ -255,7 +261,10 @@ export class Engine {
     g.fillRect(0, 0, this.canvas.width, this.canvas.height);
     const s = this.dpr * this.scale;
     let sx = 0, sy = 0;
-    if (this.shakeT > 0) { sx = (Math.random() - 0.5) * this.shakeA * (this.shakeT / 0.35) * 2; sy = (Math.random() - 0.5) * this.shakeA * (this.shakeT / 0.35) * 2; }
+    if (this.shakeT > 0) {
+      sx = (Math.random() - 0.5) * this.shakeA * (this.shakeT / 0.35) * 2;
+      sy = (Math.random() - 0.5) * this.shakeA * (this.shakeT / 0.35) * 2;
+    }
     g.setTransform(s, 0, 0, s, this.dpr * this.ox + sx * s, this.dpr * this.oy + sy * s);
     g.save();
     g.beginPath(); g.rect(0, 0, this.W, this.H); g.clip();
@@ -268,7 +277,12 @@ export class Engine {
     } else {
       drawBackdrop(g, this.W, this.H, this.time);
     }
-    if (this.flashT > 0) { g.globalAlpha = this.flashT * 1.6; g.fillStyle = this.flashC; g.fillRect(0, 0, this.W, this.H); g.globalAlpha = 1; }
+    if (this.flashT > 0) {
+      g.globalAlpha = this.flashT * 1.6;
+      g.fillStyle = this.flashC;
+      g.fillRect(0, 0, this.W, this.H);
+      g.globalAlpha = 1;
+    }
     this.drawHud(g);
     if (this.state === "intro" && c) this.drawIntro(g, c);
     if (this.state === "result" && c) this.drawResult(g, c);
@@ -279,13 +293,16 @@ export class Engine {
 
   drawHud(g: CanvasRenderingContext2D) {
     const W = this.W;
-    g.fillStyle = "rgba(0,0,0,0.55)";
+    g.fillStyle = "rgba(0,0,0,0.72)";
     g.fillRect(0, 0, W, 54);
-    text(g, "SCORE", 18, 17, 9, "rgba(238,243,251,0.45)", "left", 600, 2.2);
-    text(g, this.score.toLocaleString("en-US"), 18, 36, 22, "#eef3fb", "left", 700, -0.5);
-    text(g, this.o.mode === "daily" ? `DAILY ${Math.min(this.played + 1, this.o.dailyLength || 10)}/${this.o.dailyLength || 10}` : this.o.mode === "practice" ? "PRACTICE" : `LEVEL ${this.level}`, W / 2, 17, 9, "rgba(238,243,251,0.45)", "center", 600, 2.2);
-    if (this.combo >= 2) text(g, `×${(1 + Math.min(this.combo, 12) * 0.25).toFixed(2).replace(/0$/, "")} COMBO`, W / 2, 36, 13, "#6be3a4", "center", 700, 1);
-    else if (this.cur) text(g, this.cur.def.title, W / 2, 36, 12, "rgba(238,243,251,0.8)", "center", 600, 1.5);
+    g.fillStyle = "#52647c";
+    g.fillRect(0, 53, W, 1);
+    drawArtem(g, this.combo >= 3 ? "happy" : "neutral", 25, 28, 38, this.time);
+    retroText(g, "SCORE", 51, 16, 8, "#8291a6", "left");
+    retroText(g, this.score.toLocaleString("en-US"), 51, 35, 18, "#eef3fb", "left");
+    retroText(g, this.o.mode === "daily" ? `DAILY ${Math.min(this.played + 1, this.o.dailyLength || 10)}/${this.o.dailyLength || 10}` : this.o.mode === "practice" ? "PRACTICE" : `LEVEL ${this.level}`, W / 2 + 18, 16, 8, "#8291a6");
+    if (this.combo >= 2) retroText(g, `x${(1 + Math.min(this.combo, 12) * 0.25).toFixed(2).replace(/0$/, "")} COMBO`, W / 2 + 18, 35, 11, "#8de6c0");
+    else if (this.cur) retroText(g, this.cur.def.title, W / 2 + 18, 35, 10, "#d7e2ef");
     for (let i = 0; i < 3; i++) {
       const x = W - 22 - i * 24;
       const alive = i < this.lives;
@@ -298,11 +315,7 @@ export class Engine {
       const p = clamp(1 - c.t / c.dur, 0, 1);
       g.fillStyle = "rgba(238,243,251,0.12)";
       g.fillRect(0, 54, W, 2);
-      const gr = g.createLinearGradient(0, 0, W * p, 0);
-      gr.addColorStop(0, "rgba(200,200,200,0.35)");
-      gr.addColorStop(0.62, p < 0.25 ? "#ff7a70" : "#f2f2f2");
-      gr.addColorStop(1, "#ffffff");
-      g.fillStyle = gr;
+      g.fillStyle = p < 0.25 ? "#ff7a70" : "#d7e2ef";
       g.fillRect(0, 54, W * p, 2);
       if (this.state === "play" && p < 0.25 && Math.floor(c.t * 4) !== Math.floor((c.t - 1 / 60) * 4)) sfx.tick();
     }
@@ -311,60 +324,90 @@ export class Engine {
   drawIntro(g: CanvasRenderingContext2D, c: Current) {
     const W = this.W, H = this.H;
     const k = Math.min(1, this.stateT * 5);
-    g.fillStyle = `rgba(0,0,0,${0.72 * k})`;
-    g.fillRect(0, 56, W, H - 56);
-    const y = H * 0.4 + (1 - k) * 30;
+    g.fillStyle = `rgba(2,5,12,${k})`;
+    g.fillRect(0, 54, W, H - 54);
     g.globalAlpha = k;
-    text(g, `Nº ${String(c.idx).padStart(2, "0")} · ${c.def.title}`, W / 2, y - 70, 10, "rgba(238,243,251,0.55)", "center", 600, 3);
-    text(g, c.def.verb, W / 2, y - 22, 52, "#ffffff", "center", 800, -2);
-    text(g, c.def.hint, W / 2, y + 30, 16, "rgba(238,243,251,0.85)", "center", 500, 0);
-    g.font = `600 10px ${MONO}`;
-    text(g, `TOUCH  ${c.def.touch.toUpperCase()}`, W / 2, y + 74, 10, "rgba(238,243,251,0.6)", "center", 600, 1.5);
-    text(g, `KEYS  ${c.def.keys.toUpperCase()}`, W / 2, y + 92, 10, "rgba(238,243,251,0.6)", "center", 600, 1.5);
-    const introDur = this.level > 3 ? 1.15 : 1.5;
+    retroText(g, `MISSION ${String(c.idx).padStart(2, "0")} // ${c.def.title}`, W / 2, 78, 9, "#8de6c0");
+    retroText(g, c.def.verb, W / 2, 116, 30, "#ffffff");
+    drawArtem(g, "neutral", W / 2, 218, 124, this.time);
+    const jokes = [
+      "THE GLASSES ARE NERVOUS. BE NICE.",
+      "NO PRESSURE. OKAY, A LITTLE PRESSURE.",
+      "I'LL WATCH. YOU DO THE MIXING.",
+      "STAY CALM. THE ICE IS ALREADY NERVOUS.",
+    ];
+    drawDialogueBox(g, 18, 310, W - 36, 290, "ARTEM // HOST", [
+      { text: c.def.hint, size: 12, color: "#ffffff" },
+      { text: `TOUCH: ${c.def.touch.toUpperCase()}`, size: 10, color: "#a9b8ca" },
+      { text: `KEYS: ${c.def.keys.toUpperCase()}`, size: 10, color: "#a9b8ca" },
+      { text: jokes[(c.idx - 1) % jokes.length], size: 11, color: "#8de6c0" },
+    ]);
     g.fillStyle = "rgba(238,243,251,0.12)";
-    g.fillRect(W * 0.2, y + 120, W * 0.6, 1);
-    g.fillStyle = "#f2f2f2";
-    g.fillRect(W * 0.2, y + 120, W * 0.6 * clamp(this.stateT / introDur, 0, 1), 1);
-    text(g, "tap to start now", W / 2, y + 140, 10, "rgba(238,243,251,0.35)", "center", 500, 1);
+    g.fillRect(W * 0.2, 628, W * 0.6, 2);
+    g.fillStyle = "#d7e2ef";
+    g.fillRect(W * 0.2, 628, W * 0.6 * clamp(this.stateT / this.introDuration(), 0, 1), 2);
+    retroText(g, "TAP / SPACE TO START", W / 2, 654, 9, "#a9b8ca");
     g.globalAlpha = 1;
   }
 
   drawResult(g: CanvasRenderingContext2D, c: Current) {
     const W = this.W, H = this.H;
-    const k = clamp((this.stateT - 0.45) * 4, 0, 1);
+    const k = clamp((this.stateT - 0.25) * 4, 0, 1);
     if (k <= 0) return;
-    g.fillStyle = `rgba(0,0,0,${0.62 * k})`;
-    g.fillRect(0, 56, W, H - 56);
+    g.fillStyle = `rgba(2,5,12,${k})`;
+    g.fillRect(0, 54, W, H - 54);
     g.globalAlpha = k;
     const win = c.outcome === "win";
-    const y = H * 0.36;
-    drawBean(g, W / 2, y + 10, 92, win ? "#8d949c" : "#6f757c", win ? (c.perfect ? "wink" : "happy") : this.rng() > 0.5 ? "dead" : "shock", this.time, true);
-    text(g, win ? (c.perfect ? "PERFECT" : "NICE.") : "OOPS.", W / 2, y + 62, 40, win ? (c.perfect ? "#6be3a4" : "#ffffff") : "#ff7a70", "center", 800, -1.5);
-    if (win) text(g, `+${c.points}`, W / 2, y + 100, 20, "#eef3fb", "center", 700);
-    else wrapText(g, c.reason || "", W / 2, y + 100, W - 60, 16, "rgba(238,243,251,0.9)");
+    drawArtem(g, win ? "happy" : "shock", W / 2, 166, 124, this.time);
+    retroText(g, win ? (c.perfect ? "PERFECT!" : "NICE WORK!") : "OOPS!", W / 2, 252, 28, win ? (c.perfect ? "#8de6c0" : "#ffffff") : "#ff7a70");
+    if (win) {
+      retroText(g, `+${c.points}`, W / 2, 286, 18, "#eef3fb");
+    } else {
+      const reason = wrapRetroText(g, c.reason || "THE GLASSES WIN THIS ROUND.", W - 60, 10);
+      reason.slice(0, 2).forEach((line, i) => retroText(g, line, W / 2, 278 + i * 13, 11, "#ffb0a8"));
+    }
     const note = c.game.note?.();
-    if (note) wrapText(g, note, W / 2, y + 170, W - 70, 12.5, "rgba(238,243,251,0.6)");
+    const hostLine = win
+      ? c.perfect ? "PERFECT POUR. THE BAR IS STILL STANDING." : "THE BAR IS STILL STANDING."
+      : "NEXT ROUND, WE FIX IT.";
+    drawDialogueBox(g, 18, 320, W - 36, 250, "ARTEM // RESULT", [
+      { text: hostLine, size: 13, color: win ? "#8de6c0" : "#ffb0a8" },
+      { text: note || (win ? "LIGHT CHAOS, CLEAN SERVING." : "SHAKE IT OFF. THE BAR BELIEVES IN YOU."), size: 11, color: "#a9b8ca" },
+    ]);
+    retroText(g, "NEXT UP...", W / 2, 606, 9, "#8291a6");
     g.globalAlpha = 1;
   }
 
   drawLevelUp(g: CanvasRenderingContext2D) {
     const W = this.W, H = this.H;
     const k = Math.min(1, this.stateT * 4);
+    g.fillStyle = `rgba(2,5,12,${k})`;
+    g.fillRect(0, 54, W, H - 54);
     g.globalAlpha = k;
-    text(g, "NEXT ROUND", W / 2, H * 0.36, 10, "rgba(238,243,251,0.55)", "center", 600, 3);
-    text(g, `LEVEL ${this.level}`, W / 2, H * 0.43, 54, "#fff", "center", 800, -2);
-    text(g, "Faster. Busier. Still fragile.", W / 2, H * 0.5, 15, "rgba(238,243,251,0.75)", "center", 500);
+    drawArtem(g, "happy", W / 2, 164, 120, this.time);
+    retroText(g, `LEVEL ${this.level}`, W / 2, 252, 34, "#ffffff");
+    drawDialogueBox(g, 18, 306, W - 36, 220, "ARTEM // LEVEL UP", [
+      { text: "LEVEL UP. STAY SHARP.", size: 14, color: "#8de6c0" },
+      { text: "FASTER. BUSIER. STILL FRAGILE.", size: 12 },
+      { text: "THE GLASSES BELIEVE IN YOU.", size: 11, color: "#a9b8ca" },
+    ]);
     g.globalAlpha = 1;
   }
 
   drawOver(g: CanvasRenderingContext2D) {
     const W = this.W, H = this.H;
     const k = Math.min(1, this.stateT * 3);
+    g.fillStyle = `rgba(2,5,12,${k})`;
+    g.fillRect(0, 54, W, H - 54);
     g.globalAlpha = k;
-    text(g, this.o.mode === "daily" && this.lives > 0 ? "DAILY COMPLETE" : "THE BAR IS CLOSED", W / 2, H * 0.38, 10, "rgba(238,243,251,0.55)", "center", 600, 3);
-    text(g, "LAST CALL", W / 2, H * 0.45, 50, "#fff", "center", 800, -2);
-    text(g, this.score.toLocaleString("en-US"), W / 2, H * 0.53, 26, "#eef3fb", "center", 700);
+    drawArtem(g, this.lives > 0 ? "happy" : "shock", W / 2, 154, 116, this.time);
+    retroText(g, this.o.mode === "daily" && this.lives > 0 ? "DAILY COMPLETE" : "THE BAR IS CLOSED", W / 2, 232, 9, "#8de6c0");
+    retroText(g, "LAST CALL", W / 2, 268, 32, "#ffffff");
+    retroText(g, this.score.toLocaleString("en-US"), W / 2, 304, 20, "#eef3fb");
+    drawDialogueBox(g, 18, 344, W - 36, 210, "ARTEM // LAST CALL", [
+      { text: this.lives > 0 ? "THANKS FOR THE SHIFT." : "TRY ANOTHER SHIFT.", size: 13, color: this.lives > 0 ? "#8de6c0" : "#ffb0a8" },
+      { text: this.lives > 0 ? "THE BAR WILL WAIT." : "WE CLOSED EARLY.", size: 11 },
+    ]);
     g.globalAlpha = 1;
   }
 }

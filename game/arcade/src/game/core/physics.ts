@@ -156,7 +156,7 @@ export interface Particle {
   a: number; va: number; life: number; max: number;
   size: number; color: string;
   g: number; floor?: number; bounce?: number;
-  img?: HTMLImageElement; tri?: number[]; sx?: number; sy?: number; sw?: number; sh?: number; dw?: number; dh?: number;
+  tri?: number[];
   text?: string;
 }
 
@@ -233,17 +233,15 @@ export class Particles {
         g.save(); g.translate(p.x, p.y); g.rotate(p.a);
         g.fillStyle = p.color; g.beginPath(); g.ellipse(0, 0, p.size, p.size * 0.45, 0, 0, Math.PI * 2); g.fill();
         g.restore();
-      } else if (p.kind === "shard" && p.img && p.tri) {
+      } else if (p.kind === "shard" && p.tri) {
         g.globalAlpha = Math.min(1, t * 2.5);
         g.save();
         g.translate(p.x, p.y); g.rotate(p.a);
         g.beginPath();
         g.moveTo(p.tri[0], p.tri[1]); g.lineTo(p.tri[2], p.tri[3]); g.lineTo(p.tri[4], p.tri[5]); g.closePath();
-        g.save(); g.clip();
-        g.globalCompositeOperation = "screen";
-        g.drawImage(p.img, -p.sx!, -p.sy!, p.dw!, p.dh!);
-        g.restore();
-        g.strokeStyle = "rgba(235,242,250,0.55)"; g.lineWidth = 0.7; g.stroke();
+        g.fillStyle = p.color;
+        g.fill();
+        g.strokeStyle = "#d7eee9"; g.lineWidth = 0.8; g.stroke();
         g.restore();
       } else if (p.kind === "text" && p.text) {
         g.globalAlpha = Math.min(1, t * 2);
@@ -258,7 +256,7 @@ export class Particles {
   }
 }
 
-/** Break a real glass photograph into rigid triangular shards that fly with momentum. */
+/** Break the procedural glass into flat triangular shards that fly with momentum. */
 export function shatter(ps: Particles, gl: Glass, cx: number, bottomY: number, h: number, vx = 0, vy = 0, floor?: number) {
   const w = h * gl.aspect;
   const left = cx - w / 2, top = bottomY - h;
@@ -280,7 +278,8 @@ export function shatter(ps: Particles, gl: Glass, cx: number, bottomY: number, h
         const sp = rand(120, 420);
         ps.add({
           kind: "shard", x: px, y: py, vx: vx * 0.4 + Math.cos(dir) * sp, vy: vy * 0.2 + Math.sin(dir) * sp - rand(100, 380),
-          a: 0, va: rand(-14, 14), life: rand(1.2, 1.9), img: gl.img, tri, sx: mx * w, sy: my * h, dw: w, dh: h,
+          a: 0, va: rand(-14, 14), life: rand(1.2, 1.9), tri,
+          color: (r + c) % 3 === 0 ? "#d7eee9" : (r + c) % 3 === 1 ? "#78a6b2" : "#294b5c",
           floor, bounce: 0.25,
         });
       }

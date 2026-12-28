@@ -55,19 +55,22 @@ export const barChaos: MiniGameDef = {
           if (i === 0) {
             const j = tk.on ? Math.sin(t * 50) * 3 : 0;
             g.fillStyle = metalGrad(g, x - 30, x + 30);
-            g.beginPath(); g.ellipse(x + j, ctx.floorY - 6, 34, 6, 0, 0, TAU); g.fill();
-            g.beginPath(); g.arc(x + j, ctx.floorY - 8, 26, Math.PI, TAU); g.fill();
-            g.fillStyle = "#cfd5dc"; g.beginPath(); g.arc(x + j, ctx.floorY - 36, 5, 0, TAU); g.fill();
+            g.strokeStyle = "#102633"; g.lineWidth = 2;
+            g.beginPath(); g.ellipse(x + j, ctx.floorY - 6, 34, 6, 0, 0, TAU); g.fill(); g.stroke();
+            g.beginPath(); g.arc(x + j, ctx.floorY - 8, 26, Math.PI, TAU); g.fill(); g.stroke();
+            g.fillStyle = "#cfd5dc"; g.beginPath(); g.arc(x + j, ctx.floorY - 36, 5, 0, TAU); g.fill(); g.stroke();
             if (tk.on) drawBean(g, x, ctx.floorY - 120, 70, "#7d848c", p > 0.6 ? "angry" : "calm", t);
           } else if (i === 1) {
             const gy = ctx.floorY + (tk.on ? p * 40 : 0);
             drawGlass(g, gl, x + (tk.on ? p * 20 : 0), gy, hpx(gl, 0.75), { rot: tk.on ? p * 0.5 : 0, reflect: !tk.on, liquid: { frac: 0.6, color: "#b4621c", alpha: 0.8, t } });
           } else {
-            g.fillStyle = "#1a1b1e"; g.fillRect(x - 32, ctx.floorY - 70, 64, 70);
-            g.fillStyle = "#eef3fb";
+            g.fillStyle = "#1a2b36"; g.fillRect(x - 32, ctx.floorY - 70, 64, 70);
+            g.strokeStyle = "#102633"; g.lineWidth = 2; g.strokeRect(x - 32, ctx.floorY - 70, 64, 70);
+            g.fillStyle = "#d7eee9";
             const len = tk.on ? 20 + p * 90 : 10;
             g.fillRect(x - 22, ctx.floorY - 70 - len, 44, len);
-            g.fillStyle = "#333"; for (let k = 0; k < Math.floor(len / 12); k++) g.fillRect(x - 16, ctx.floorY - 64 - len + k * 12, 30 - (k % 2) * 10, 2);
+            g.strokeRect(x - 22, ctx.floorY - 70 - len, 44, len);
+            g.fillStyle = "#52647c"; for (let k = 0; k < Math.floor(len / 12); k++) g.fillRect(x - 16, ctx.floorY - 64 - len + k * 12, 30 - (k % 2) * 10, 2);
           }
           if (tk.on) {
             g.strokeStyle = p > 0.66 ? "#ff7a70" : "#eef3fb"; g.lineWidth = 3;
@@ -138,12 +141,12 @@ export const slideIt: MiniGameDef = {
         drawBackdrop(g, ctx.W, ctx.H, t);
         g.save(); g.translate(-cam, 0);
         drawCounter(g, end + 40, Y, ctx.H);
-        g.fillStyle = "#000"; g.fillRect(end, Y, 600, ctx.H);
+        g.fillStyle = "#07131d"; g.fillRect(end, Y, 600, ctx.H);
         g.fillStyle = "rgba(107,227,164,0.16)"; g.fillRect(zone - zoneW / 2, Y, zoneW, 46);
         g.fillStyle = "#6be3a4"; g.fillRect(zone - 1, Y, 2, 46);
         drawBean(g, zone, Y - 4 - 180, 90, "#8d949c", st === "done" && Math.abs(x - zone) < zoneW / 2 ? "happy" : st === "fall" ? "shock" : "calm", t);
         drawGlass(g, gl, x, y, h, { rot, reflect: st !== "fall", liquid: { frac: 0.7, color: ck.color, alpha: ck.alpha, tilt: slosh.angle, foam: ck.foam ? 0.03 : 0, foamColor: ck.foam, t } });
-        if (st === "aim") drawHand(g, x - h * gl.aspect * 0.5 - 20, Y - h * 0.4, 46, false, Math.PI / 2);
+        if (st === "aim") drawHand(g, x - h * gl.aspect * 0.5 - 12, Y - h * 0.4, 46, false, Math.PI / 2);
         g.restore();
         if (st === "aim") {
           g.fillStyle = "rgba(238,243,251,0.1)"; g.fillRect(60, 640, 280, 8);

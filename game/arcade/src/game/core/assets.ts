@@ -1,20 +1,29 @@
 import { GLASS_DATA, type GlassData } from "../data/glassData";
 import logoUrl from "../../assets/brand/ce-logo-chrome.webp";
+import artemNeutralUrl from "../../assets/brand/artem-32bit.png";
+import artemHappyUrl from "../../assets/brand/artem-32bit-happy.png";
+import artemShockUrl from "../../assets/brand/artem-32bit-shock.png";
 
-const urls = import.meta.glob("../../assets/glasses/*.webp", { eager: true, import: "default" }) as Record<string, string>;
+export interface Glass extends GlassData {}
 
-export interface Glass extends GlassData {
+export const LOGO_URL: string = logoUrl;
+
+export interface PortraitAsset {
   img: HTMLImageElement;
   url: string;
 }
 
-export const LOGO_URL: string = logoUrl;
+const portrait = (url: string): PortraitAsset => ({ url, img: new Image() });
 
-export const GLASSES: Glass[] = GLASS_DATA.map((d) => ({
-  ...d,
-  url: urls[`../../assets/glasses/${d.slug}.webp`] || "",
-  img: new Image(),
-}));
+/** Artem's selected 32-bit character and its cutscene expressions. */
+export const ARTEM_PORTRAITS = {
+  neutral: portrait(artemNeutralUrl),
+  happy: portrait(artemHappyUrl),
+  shock: portrait(artemShockUrl),
+};
+
+/** Glass silhouettes are drawn from these measured profiles, not photo textures. */
+export const GLASSES: Glass[] = GLASS_DATA.map((d) => ({ ...d }));
 
 export const glassBySlug = (slug: string): Glass => GLASSES.find((g) => g.slug === slug) || GLASSES[0];
 
@@ -22,7 +31,7 @@ let loaded = false;
 export function loadAssets(onProgress?: (p: number) => void): Promise<void> {
   if (loaded) return Promise.resolve();
   let done = 0;
-  const all = [...GLASSES.map((g) => ({ img: g.img, url: g.url }))];
+  const all = Object.values(ARTEM_PORTRAITS);
   const logo = new Image();
   all.push({ img: logo, url: LOGO_URL });
   return Promise.all(

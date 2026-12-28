@@ -119,15 +119,17 @@ export const lemonSurgery: MiniGameDef = {
       render(g, t) {
         scene(g, ctx, t);
         g.fillStyle = "#3a2a1c"; g.fillRect(30, boardY, 340, 16);
+        g.strokeStyle = "#102633"; g.lineWidth = 1.5; g.strokeRect(30, boardY, 340, 16);
         g.fillStyle = "#5a4330"; g.fillRect(30, boardY, 340, 3);
         const cutFrom = lastCut === null ? 0 : lastCut;
         const c = CITRUS[kind];
         g.save();
         g.beginPath(); g.rect(fx + cutFrom, boardY - R * 2 - 4, len - cutFrom + 10, R * 2 + 6); g.clip();
-        const gr = g.createLinearGradient(0, boardY - 2 * R, 0, boardY);
-        gr.addColorStop(0, c.peel); gr.addColorStop(1, c.dark);
-        g.fillStyle = gr;
+        g.fillStyle = c.peel;
         g.beginPath(); g.ellipse(fx + len / 2, boardY - R, len / 2, R, 0, 0, TAU); g.fill();
+        g.strokeStyle = "#102633"; g.lineWidth = 1.5; g.stroke();
+        g.fillStyle = c.dark;
+        g.beginPath(); g.ellipse(fx + len * 0.72, boardY - R + R * 0.25, len * 0.2, R * 0.55, -0.2, 0, TAU); g.fill();
         g.restore();
         if (lastCut !== null) { g.fillStyle = c.pulp; g.beginPath(); g.ellipse(fx + cutFrom, boardY - R, 4, R * 0.92, 0, 0, TAU); g.fill(); }
         drawHand(g, fx + len + 16, boardY - R, 46, true, Math.PI / 2);
@@ -140,7 +142,9 @@ export const lemonSurgery: MiniGameDef = {
         const ky = chop > 0 ? boardY - 150 + (1 - Math.abs(chop - 0.05) / 0.05) * 140 : boardY - 160;
         g.fillStyle = metalGrad(g, knifeX - 3, knifeX + 3);
         g.fillRect(knifeX - 2.5, ky, 5, 130);
+        g.strokeStyle = "#102633"; g.lineWidth = 1; g.strokeRect(knifeX - 2.5, ky, 5, 130);
         g.fillStyle = "#121314"; g.fillRect(knifeX - 6, ky - 60, 12, 62);
+        g.strokeRect(knifeX - 6, ky - 60, 12, 62);
         g.strokeStyle = "rgba(238,243,251,0.18)"; g.setLineDash([2, 4]);
         g.beginPath(); g.moveTo(knifeX, boardY - 2 * R - 20); g.lineTo(knifeX, boardY + 20); g.stroke(); g.setLineDash([]);
         slices.slice(-6).forEach((s, i) => {
@@ -263,9 +267,15 @@ export const theSpin: MiniGameDef = {
       timeout() { if (!stopped) ctx.fail("Still spinning. The guest got dizzy and left."); },
       render(g, t) {
         drawBackdrop(g, ctx.W, ctx.H, t);
-        g.fillStyle = "#08090a"; g.beginPath(); g.ellipse(cx, cy, 175, 175, 0, 0, TAU); g.fill();
-        g.strokeStyle = "rgba(238,243,251,0.08)";
+        g.fillStyle = "#102633"; g.beginPath(); g.ellipse(cx, cy, 175, 175, 0, 0, TAU); g.fill();
+        g.strokeStyle = "#294b5c"; g.lineWidth = 3; g.stroke();
+        g.strokeStyle = "rgba(120,166,178,0.35)"; g.lineWidth = 1;
         for (let i = 1; i < 6; i++) { g.beginPath(); g.arc(cx, cy, i * 32, 0, TAU); g.stroke(); }
+        g.strokeStyle = "#78a6b2";
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * TAU;
+          g.beginPath(); g.moveTo(cx + Math.cos(a) * 158, cy + Math.sin(a) * 158); g.lineTo(cx + Math.cos(a) * 170, cy + Math.sin(a) * 170); g.stroke();
+        }
         g.fillStyle = "rgba(107,227,164,0.18)";
         g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, 178, -Math.PI / 2 - tolA, -Math.PI / 2 + tolA); g.closePath(); g.fill();
         drawBean(g, cx, 210, 74, "#8d949c", stopped ? (Math.abs(wrap(a)) < tolA ? "happy" : "angry") : "calm", t);

@@ -219,12 +219,14 @@ export function drawGarnish(g: CanvasRenderingContext2D, kind: string, x: number
   g.translate(x, y); g.rotate(rot);
   if (kind === "olive") {
     g.strokeStyle = "#c9cfd6"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -26); g.lineTo(0, 10); g.stroke();
-    g.fillStyle = "#6f8a2a"; g.beginPath(); g.ellipse(0, 0, 7, 9, 0, 0, TAU); g.fill();
-    g.fillStyle = "#c0392b"; g.beginPath(); g.arc(0, -6, 3, 0, TAU); g.fill();
+    g.fillStyle = "#6f8a2a"; g.strokeStyle = "#102633"; g.lineWidth = 1;
+    g.beginPath(); g.ellipse(0, 0, 7, 9, 0, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = "#c0392b"; g.beginPath(); g.arc(0, -6, 3, 0, TAU); g.fill(); g.stroke();
     g.fillStyle = "rgba(255,255,255,0.4)"; g.beginPath(); g.ellipse(-2.5, 1, 1.5, 3, 0, 0, TAU); g.fill();
   } else if (kind === "cherry") {
     g.strokeStyle = "#5b3a1a"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -6); g.quadraticCurveTo(4, -18, 10, -24); g.stroke();
-    g.fillStyle = "#5e0b15"; g.beginPath(); g.arc(0, 0, 7.5, 0, TAU); g.fill();
+    g.fillStyle = "#5e0b15"; g.strokeStyle = "#102633"; g.lineWidth = 1;
+    g.beginPath(); g.arc(0, 0, 7.5, 0, TAU); g.fill(); g.stroke();
     g.fillStyle = "rgba(255,255,255,0.45)"; g.beginPath(); g.arc(-2.5, -2.5, 2, 0, TAU); g.fill();
   } else if (kind === "beans") {
     g.fillStyle = "#3b2010";
@@ -350,12 +352,13 @@ export const wrongOrder: MiniGameDef = {
       render(g, t) {
         scene(g, ctx, t, 660);
         drawBean(g, 86, 250, 110, "#7d848c", mood, t);
-        g.fillStyle = "#eef3fb";
-        g.beginPath(); g.roundRect(150, 118, 226, 78, 14); g.fill();
-        g.beginPath(); g.moveTo(160, 180); g.lineTo(140, 205); g.lineTo(182, 190); g.fill();
-        text(g, "One", 263, 140, 13, "#111", "center", 500);
-        text(g, ck.name.toUpperCase(), 263, 162, 20, "#050505", "center", 800, -0.5);
-        text(g, "please.", 263, 182, 12, "#111", "center", 500);
+        g.fillStyle = "#102633";
+        g.strokeStyle = "#d7eee9"; g.lineWidth = 2;
+        g.beginPath(); g.roundRect(150, 118, 226, 78, 4); g.fill(); g.stroke();
+        g.beginPath(); g.moveTo(160, 180); g.lineTo(140, 205); g.lineTo(182, 190); g.closePath(); g.fill(); g.stroke();
+        text(g, "One", 263, 140, 13, "#a9c2c8", "center", 500);
+        text(g, ck.name.toUpperCase(), 263, 162, 20, "#8de6c0", "center", 800, -0.5);
+        text(g, "please.", 263, 182, 12, "#eef3fb", "center", 500);
         opts.forEach((id, i) => {
           const c = cell(i), ing = INGREDIENTS[id];
           const sel = chosen.has(id);
