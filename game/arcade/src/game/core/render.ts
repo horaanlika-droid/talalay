@@ -426,56 +426,6 @@ export function drawIce(g: G, x: number, y: number, s: number, a = 0, alpha = 1,
   g.restore();
 }
 
-export type Mood = "happy" | "shock" | "sad" | "angry" | "dead" | "calm" | "wink";
-/** Quirky bean characters with the same flat colour and dark contour as the bar props. */
-export function drawBean(g: G, x: number, y: number, s: number, color: string, mood: Mood = "calm", t = 0, bowtie = false) {
-  g.save();
-  g.translate(x, y);
-  const bob = Math.sin(t * 6) * s * 0.02;
-  g.translate(0, bob);
-  g.strokeStyle = shade(color, -0.4); g.lineWidth = s * 0.06; g.lineCap = "round";
-  g.beginPath(); g.moveTo(-s * 0.15, -s * 0.05); g.lineTo(-s * 0.18, s * 0.12); g.moveTo(s * 0.15, -s * 0.05); g.lineTo(s * 0.18, s * 0.12); g.stroke();
-  g.fillStyle = color;
-  g.strokeStyle = INK; g.lineWidth = Math.max(1, s * 0.025);
-  g.beginPath(); g.ellipse(0, -s * 0.5, s * 0.33, s * 0.5, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-  polygon(g, [[s * 0.08, -s * 0.92], [s * 0.3, -s * 0.65], [s * 0.25, -s * 0.2], [s * 0.08, -s * 0.08]], shade(color, -0.25), INK, 0);
-  const ey = -s * 0.68, ex = s * 0.12, er = s * 0.1;
-  const shocked = mood === "shock" || mood === "dead";
-  g.fillStyle = "#fff";
-  [-1, 1].forEach((d) => { g.beginPath(); g.ellipse(d * ex, ey, er * (shocked ? 1.25 : 1), er * (shocked ? 1.4 : 1.1), 0, 0, Math.PI * 2); g.fill(); });
-  g.fillStyle = "#0b0b0b";
-  g.strokeStyle = "#0b0b0b";
-  if (mood === "dead") {
-    g.lineWidth = s * 0.035;
-    [-1, 1].forEach((d) => { g.beginPath(); g.moveTo(d * ex - er * 0.6, ey - er * 0.6); g.lineTo(d * ex + er * 0.6, ey + er * 0.6); g.moveTo(d * ex + er * 0.6, ey - er * 0.6); g.lineTo(d * ex - er * 0.6, ey + er * 0.6); g.stroke(); });
-  } else {
-    const look = Math.sin(t * 1.3) * er * 0.3;
-    [-1, 1].forEach((d) => {
-      if (mood === "wink" && d === 1) { g.fillRect(d * ex - er * 0.7, ey, er * 1.4, s * 0.025); return; }
-      g.beginPath(); g.arc(d * ex + look, ey + er * 0.15, er * (shocked ? 0.35 : 0.5), 0, Math.PI * 2); g.fill();
-    });
-  }
-  g.lineWidth = s * 0.03;
-  g.beginPath();
-  if (mood === "angry") { g.moveTo(-ex - er, ey - er * 1.6); g.lineTo(-ex + er, ey - er * 1.0); g.moveTo(ex + er, ey - er * 1.6); g.lineTo(ex - er, ey - er * 1.0); }
-  else if (mood === "sad") { g.moveTo(-ex - er, ey - er * 1.0); g.lineTo(-ex + er, ey - er * 1.6); g.moveTo(ex + er, ey - er * 1.0); g.lineTo(ex - er, ey - er * 1.6); }
-  else if (shocked) { g.moveTo(-ex - er, ey - er * 2.0); g.lineTo(-ex + er, ey - er * 2.2); g.moveTo(ex + er, ey - er * 2.0); g.lineTo(ex - er, ey - er * 2.2); }
-  g.stroke();
-  const my = -s * 0.45;
-  g.beginPath();
-  if (mood === "happy" || mood === "wink") { g.arc(0, my - s * 0.04, s * 0.1, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke(); }
-  else if (shocked) { g.ellipse(0, my, s * 0.06, s * 0.09, 0, 0, Math.PI * 2); g.fill(); }
-  else if (mood === "sad" || mood === "angry") { g.arc(0, my + s * 0.06, s * 0.08, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke(); }
-  else { g.moveTo(-s * 0.06, my); g.lineTo(s * 0.06, my); g.stroke(); }
-  if (bowtie) {
-    g.fillStyle = "#0b0b0b";
-    const by = -s * 0.26;
-    polygon(g, [[0, by], [-s * 0.1, by - s * 0.05], [-s * 0.1, by + s * 0.05]], "#0b0b0b", INK, 0);
-    polygon(g, [[0, by], [s * 0.1, by - s * 0.05], [s * 0.1, by + s * 0.05]], "#0b0b0b", INK, 0);
-  }
-  g.restore();
-}
-
 /** Faceted bartender hand; open and closed poses share the portrait's skin palette. */
 export function drawHand(g: G, x: number, y: number, s: number, open = true, angle = 0) {
   g.save();

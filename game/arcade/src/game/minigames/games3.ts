@@ -1,7 +1,8 @@
 import type { MiniGameDef } from "../core/types";
 import type { Glass } from "../core/assets";
 import { GRAVITY, Slosh, Spring, body, clamp, integrate, shatter } from "../core/physics";
-import { drawBean, drawCitrus, drawGlass, drawHand, drawPick, drawTray, drawWheel, metalGrad, surfaceInfo, text, CITRUS, type CitrusKind, drawBackdrop } from "../core/render";
+import { drawCitrus, drawGlass, drawHand, drawPick, drawTray, drawWheel, metalGrad, surfaceInfo, text, CITRUS, type CitrusKind, drawBackdrop } from "../core/render";
+import { drawArtemBar, drawGuestSilhouette } from "../core/host";
 import type { Cocktail } from "../data/catalog";
 import { K, hpx, isK, scene } from "./util";
 
@@ -218,7 +219,7 @@ export const lastCall: MiniGameDef = {
         drawBackdrop(g, ctx.W, ctx.H, t);
         g.strokeStyle = "rgba(238,243,251,0.07)";
         for (let i = 0; i < 12; i++) { const y = ((i * 60 + scroll) % 720); g.beginPath(); g.moveTo(0, y); g.lineTo(ctx.W, y); g.stroke(); }
-        guests.forEach((gu) => drawBean(g, gu.x, gu.y, 50 + gu.y * 0.09, gu.c, gu.hit ? "shock" : "calm", t + gu.x));
+        guests.forEach((gu) => drawGuestSilhouette(g, gu.x, gu.y, 50 + gu.y * 0.09, gu.c, t + gu.x));
         const tx = tray.x, tilt = clamp(-prevV * 0.0004, -0.08, 0.08);
         g.save(); g.translate(tx, trayY); g.rotate(tilt); g.translate(-tx, -trayY);
         picks.forEach((p, i) => drawGlass(g, p.gl, tx + (i - 1) * 62, trayY, p.h, { liquid: { frac: p.vol, color: p.ck.color, alpha: p.ck.alpha, tilt: p.slosh.angle, foam: p.ck.foam ? 0.03 : 0, foamColor: p.ck.foam, t } }));
@@ -278,7 +279,7 @@ export const theSpin: MiniGameDef = {
         }
         g.fillStyle = "rgba(107,227,164,0.18)";
         g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, 178, -Math.PI / 2 - tolA, -Math.PI / 2 + tolA); g.closePath(); g.fill();
-        drawBean(g, cx, 210, 74, "#8d949c", stopped ? (Math.abs(wrap(a)) < tolA ? "happy" : "angry") : "calm", t);
+        drawArtemBar(g, cx + 146, 290, 64, stopped ? (Math.abs(wrap(a)) < tolA ? "happy" : "shock") : "neutral", t, "ARTEM // SERVE");
         g.save();
         g.translate(cx, cy); g.rotate(a);
         drawGlass(g, gl, 0, h * (1 - gl.comY), h);
