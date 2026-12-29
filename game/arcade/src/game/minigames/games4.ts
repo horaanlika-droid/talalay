@@ -1,7 +1,8 @@
 import type { MiniGameDef } from "../core/types";
 import { GLASSES, type Glass } from "../core/assets";
 import { GRAVITY, Slosh, clamp, shatter } from "../core/physics";
-import { drawBackdrop, drawBarSpoon, drawBean, drawCounter, drawGlass, drawHand, drawIce, drawMixingGlass, metalGrad, surfaceInfo, text } from "../core/render";
+import { drawBackdrop, drawBarSpoon, drawCounter, drawGlass, drawHand, drawIce, drawMixingGlass, metalGrad, surfaceInfo, text } from "../core/render";
+import { drawArtemOrderPanel, drawGuestSilhouette } from "../core/host";
 import { K, hpx, isK, scene } from "./util";
 
 const TAU = Math.PI * 2;
@@ -59,7 +60,7 @@ export const barChaos: MiniGameDef = {
             g.beginPath(); g.ellipse(x + j, ctx.floorY - 6, 34, 6, 0, 0, TAU); g.fill(); g.stroke();
             g.beginPath(); g.arc(x + j, ctx.floorY - 8, 26, Math.PI, TAU); g.fill(); g.stroke();
             g.fillStyle = "#cfd5dc"; g.beginPath(); g.arc(x + j, ctx.floorY - 36, 5, 0, TAU); g.fill(); g.stroke();
-            if (tk.on) drawBean(g, x, ctx.floorY - 120, 70, "#7d848c", p > 0.6 ? "angry" : "calm", t);
+            if (tk.on) drawGuestSilhouette(g, x, ctx.floorY - 120, 70, p > 0.6 ? "#ff7a70" : "#7d848c", t);
           } else if (i === 1) {
             const gy = ctx.floorY + (tk.on ? p * 40 : 0);
             drawGlass(g, gl, x + (tk.on ? p * 20 : 0), gy, hpx(gl, 0.75), { rot: tk.on ? p * 0.5 : 0, reflect: !tk.on, liquid: { frac: 0.6, color: "#b4621c", alpha: 0.8, t } });
@@ -144,7 +145,7 @@ export const slideIt: MiniGameDef = {
         g.fillStyle = "#07131d"; g.fillRect(end, Y, 600, ctx.H);
         g.fillStyle = "rgba(107,227,164,0.16)"; g.fillRect(zone - zoneW / 2, Y, zoneW, 46);
         g.fillStyle = "#6be3a4"; g.fillRect(zone - 1, Y, 2, 46);
-        drawBean(g, zone, Y - 4 - 180, 90, "#8d949c", st === "done" && Math.abs(x - zone) < zoneW / 2 ? "happy" : st === "fall" ? "shock" : "calm", t);
+        drawGuestSilhouette(g, zone, Y - 4 - 180, 90, st === "done" && Math.abs(x - zone) < zoneW / 2 ? "#6be3a4" : st === "fall" ? "#ff7a70" : "#8d949c", t);
         drawGlass(g, gl, x, y, h, { rot, reflect: st !== "fall", liquid: { frac: 0.7, color: ck.color, alpha: ck.alpha, tilt: slosh.angle, foam: ck.foam ? 0.03 : 0, foamColor: ck.foam, t } });
         if (st === "aim") drawHand(g, x - h * gl.aspect * 0.5 - 12, Y - h * 0.4, 46, false, Math.PI / 2);
         g.restore();
@@ -256,9 +257,8 @@ export const rightGlass: MiniGameDef = {
       update(dt) { tm += dt; if (chosen >= 0 && opts[chosen] === ok) fill = Math.min(0.78, fill + dt * 1.2); },
       render(g, t) {
         scene(g, ctx, t);
-        drawBean(g, 200, 240, 86, "#7d848c", chosen < 0 ? "calm" : opts[chosen] === ok ? "happy" : "angry", t);
-        text(g, `"${ck.name}, please."`, 200, 118, 20, "#fff", "center", 700, -0.5);
-        text(g, `${ck.technique} · ${ck.ice}`, 200, 142, 11, "rgba(238,243,251,0.55)", "center", 500, 1);
+        drawArtemOrderPanel(g, ck.name.toUpperCase(), chosen < 0 ? "neutral" : opts[chosen] === ok ? "happy" : "shock", t, `${ck.technique} / ${ck.ice}`);
+        text(g, "CHOOSE THE GLASS FOR THIS IBA SERVE", ctx.W / 2, 274, 11, "rgba(238,243,251,0.65)", "center", 700, 1);
         opts.forEach((gl, i) => {
           const h = Math.min(220, hpx(gl, 1.05));
           const sel = chosen === i;

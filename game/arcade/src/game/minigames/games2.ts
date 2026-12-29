@@ -1,7 +1,8 @@
 import type { MiniGameDef } from "../core/types";
 import type { Glass } from "../core/assets";
 import { GRAVITY, clamp, levelForFraction, profileAt, shatter, rand } from "../core/physics";
-import { drawBean, drawBottle, drawGlass, drawWheel, metalGrad, surfaceInfo, text, rgba, shade } from "../core/render";
+import { drawBottle, drawGlass, drawWheel, metalGrad, surfaceInfo, text, rgba, shade } from "../core/render";
+import { drawArtemOrderPanel } from "../core/host";
 import { COCKTAILS, INGREDIENTS } from "../data/catalog";
 import { K, hpx, isK, scene } from "./util";
 import { pixelText, pixelTextWidth } from "../core/pixel";
@@ -242,6 +243,12 @@ export function drawGarnish(g: CanvasRenderingContext2D, kind: string, x: number
     [-7, 0, 7].forEach((o) => { g.beginPath(); g.ellipse(o, 0, 3.4, 4.8, 0.3, 0, TAU); g.fill(); });
     g.strokeStyle = "#1a0d05"; g.lineWidth = 0.8;
     [-7, 0, 7].forEach((o) => { g.beginPath(); g.moveTo(o, -4); g.lineTo(o, 4); g.stroke(); });
+  } else if (kind === "mint") {
+    g.strokeStyle = "#2f6b36"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 18); g.lineTo(0, -18); g.stroke();
+    g.fillStyle = "#3f9a4c"; g.strokeStyle = "#102633"; g.lineWidth = 1;
+    [[-7, -7, -0.5], [7, -2, 0.5], [-6, 5, -0.5]].forEach(([x, y, rot]) => {
+      g.save(); g.translate(x, y); g.rotate(rot); g.beginPath(); g.ellipse(0, 0, 8, 4, 0, 0, TAU); g.fill(); g.stroke(); g.restore();
+    });
   } else {
     // wheel seen face-on from the guest's side, notched onto the rim
     drawWheel(g, kind === "lime" ? "lime" : kind === "lemon" ? "lemon" : "orange", 0, -9, 14, rot * 0.3, 1);
@@ -350,14 +357,14 @@ export const wrongOrder: MiniGameDef = {
     while (opts.length < 6) { const o = ctx.pick(others); if (!opts.includes(o)) opts.push(o); }
     for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(ctx.rng() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
     const chosen = new Set<string>();
-    let mood: "calm" | "happy" | "angry" = "calm", mixFrac = 0, tm = 0;
+    let mood: "neutral" | "happy" | "shock" = "neutral", tm = 0;
     const cell = (i: number) => ({ x: 70 + (i % 3) * 130, y: 320 + Math.floor(i / 3) * 180 });
     const choose = (i: number) => {
       if (ctx.done() || i < 0 || i >= opts.length) return;
       const id = opts[i];
       if (chosen.has(id)) return;
-      if (!needed.includes(id)) { mood = "angry"; ctx.fail(`${INGREDIENTS[id].name} in a ${ck.name}? The guest wants to speak to the embassy.`); return; }
-      chosen.add(id); ctx.sfx.pop(); mixFrac = chosen.size / needed.length;
+      if (!needed.includes(id)) { mood = "shock"; ctx.fail(`${INGREDIENTS[id].name} in a ${ck.name}? Artem wants the IBA spec, not a surprise.`); return; }
+      chosen.add(id); ctx.sfx.pop();
       if (chosen.size === needed.length) { mood = "happy"; ctx.win(tm < 4.5); }
     };
     return {
@@ -365,14 +372,8 @@ export const wrongOrder: MiniGameDef = {
       update(dt) { tm += dt; },
       render(g, t) {
         scene(g, ctx, t, 660);
-        drawBean(g, 86, 250, 110, "#7d848c", mood, t);
-        g.fillStyle = "#102633";
-        g.strokeStyle = "#d7eee9"; g.lineWidth = 2;
-        g.beginPath(); g.roundRect(150, 118, 226, 78, 4); g.fill(); g.stroke();
-        g.beginPath(); g.moveTo(160, 180); g.lineTo(140, 205); g.lineTo(182, 190); g.closePath(); g.fill(); g.stroke();
-        text(g, "One", 263, 140, 13, "#a9c2c8", "center", 500);
-        text(g, ck.name.toUpperCase(), 263, 162, 20, "#8de6c0", "center", 800, -0.5);
-        text(g, "please.", 263, 182, 12, "#eef3fb", "center", 500);
+        drawArtemOrderPanel(g, ck.name.toUpperCase(), mood, t, `GUEST ORDER // ${chosen.size}/${needed.length} INGREDIENTS`);
+        text(g, "KNOW THE RECIPE. TAP THE BOTTLES.", ctx.W / 2, 274, 11, "rgba(238,243,251,0.65)", "center", 700, 1);
         opts.forEach((id, i) => {
           const c = cell(i), ing = INGREDIENTS[id];
           const sel = chosen.has(id);
@@ -389,9 +390,6 @@ export const wrongOrder: MiniGameDef = {
           const pickerScale = pixelTextWidth(pickerName, 2) <= 108 ? 2 : 1;
           pixelText(g, pickerName, c.x, c.y + 145, pickerScale, sel ? "#6be3a4" : "#d7e2ef");
         });
-        g.fillStyle = "rgba(238,243,251,0.1)"; g.fillRect(150, 214, 226, 4);
-        g.fillStyle = "#6be3a4"; g.fillRect(150, 214, 226 * mixFrac, 4);
-        text(g, `${chosen.size} / ${needed.length} INGREDIENTS`, 263, 232, 9, "rgba(238,243,251,0.5)", "center", 600, 2);
       },
       down(x, y) { opts.forEach((_, i) => { const c = cell(i); if (Math.abs(x - c.x) < 60 && y > c.y - 22 && y < c.y + 152) choose(i); }); },
       key(k, d) { if (d && /^[1-6]$/.test(k)) choose(parseInt(k, 10) - 1); },
