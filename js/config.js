@@ -13,7 +13,7 @@
  *   Leave empty until the bot exists; #/admin then explains where to put it.
  */
 window.CE_CONFIG = {
-  apiBase: "",
-  telegramAdmin: "",
+  apiBase: "https://cocktailembassy.bothost.tech",
+  telegramAdmin: "COCKTAILEMBASSYORDERBOT",
   requestEmail: "bartending.solution.uae@gmail.com",
 };
