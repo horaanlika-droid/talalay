@@ -207,7 +207,7 @@ export function saveLocalOverride(rawContent) {
   } catch {
     // QuotaExceededError: the draft with inline data: photos doesn't fit into
     // localStorage. Persist it WITHOUT the inline photos — they stay in memory
-    // (state.content) for this session, so preview and «Опубликовать на сайт»
+    // (state.content) for this session, so preview and "Publish to site"
     // still see and upload them. Only fail if even the stripped draft doesn't fit.
     const stripped = stripInlineImages(payload);
     lastSaveStrippedImagesFlag = JSON.stringify(stripped) !== JSON.stringify(payload);
@@ -215,8 +215,8 @@ export function saveLocalOverride(rawContent) {
       localStorage.setItem(OVERRIDE_KEY, JSON.stringify({ at: Date.now(), data: stripped }));
     } catch {
       throw new Error(
-        "Черновик не помещается в хранилище браузера. Сохраните GitHub-токен во вкладке «Публикация» — " +
-          "тогда фото будут сразу заливаться в папки репозитория, либо нажмите «Опубликовать на сайт»."
+        "The draft does not fit into browser storage. Save a GitHub token in the Publish tab — " +
+          "then photos are uploaded straight into the repository folders, or press \"Publish to site\"."
       );
     }
   }
