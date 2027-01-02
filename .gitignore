@@ -17,6 +17,3 @@ Thumbs.db
 # staged previews derived from brand-source masters
 brand-source/photos-2026-11/staged/
 
-# mini-games build artifacts
-game/arcade/node_modules/
-game/arcade/dist/

@@ -59,14 +59,14 @@ const data = api.normalize(raw);
 const checks = [];
 const ok = (name, condition) => checks.push([name, !!condition]);
 
-ok("categories", data.categories.length >= 4);
+ok("collections", data.collections.length >= 4);
 ok("products", data.products.length > 0);
 ok("articles unique", new Set(data.products.map((p) => p.article)).size === data.products.length);
 ok("no collectionSlugs", data.products.every((p) => !("collectionSlugs" in p)));
 
 const home = views.homeView(data);
 ok("home renders", home.html.length > 2000);
-ok("home tiles = categories", (home.html.match(/class="tile spotlight"/g) || []).length === data.categories.length);
+ok("home tiles = collections", (home.html.match(/class="tile spotlight"/g) || []).length === data.collections.length);
 
 const shop = views.shopView(data, {});
 ok("shop renders", shop.html.includes("data-shop-search") && shop.html.includes("data-open-filters"));
@@ -97,7 +97,7 @@ ok("ticker drops the country line", !/china/i.test(tick));
 const heroSlides = (home.html.match(/data-hero-slide=/g) || []).length;
 ok("hero carousel = slides", heroSlides === (data.settings.hero || []).length && heroSlides > 1);
 ok("hero uses one plate per window", (home.html.match(/hero__slide/g) || []).length >= heroSlides);
-ok("hero plates are full-bleed sources", home.html.includes("covers/hero-levitating-martini/cover.webp"));
+ok("hero plates are full-bleed sources", home.html.includes("covers/hero-levitating-super-pony/cover.webp"));
 const marquee = (home.html.match(/kinetic__row/g) || []).length;
 ok("big running line present", marquee === 1);
 ok("request renders", views.requestView(data).html.length > 500);
@@ -130,7 +130,7 @@ for (const p of data.products) {
 ok("all 52 product folders exist with photos", allProductFilesExist);
 
 let allCoverFilesExist = true;
-for (const c of data.categories) {
+for (const c of data.collections) {
   if (!c.cover?.startsWith(`covers/category-${c.slug}/`) || !(await exists(c.cover))) {
     allCoverFilesExist = false;
   }
@@ -163,75 +163,77 @@ const cloned = api.normalize(JSON.parse(JSON.stringify(raw)));
 api.applyFolderFiles(
   cloned,
   [
-    // User drops IMG_9999.jpg into glasses/levitating-martini WITHOUT deleting seed photo.webp
-    { path: "glasses/levitating-martini/photo.webp", sha: defaults["glasses/levitating-martini/photo.webp"] },
-    { path: "glasses/levitating-martini/IMG_9999.jpg", sha: "abcdef1234567890" },
-    // User drops 2 angles into glasses/champagne-saucer
-    { path: "glasses/champagne-saucer/1.png", sha: "1111222233334444" },
-    { path: "glasses/champagne-saucer/2.png", sha: "5555666677778888" },
-    // User replaces main hero cover in covers/hero-levitating-martini while leaving seed portrait.webp untouched
-    { path: "covers/hero-levitating-martini/cover.webp", sha: "9999888877776666" },
-    { path: "covers/hero-levitating-martini/portrait.webp", sha: defaults["covers/hero-levitating-martini/portrait.webp"] },
+    // User drops IMG_9999.jpg into glasses/levitating-super-pony WITHOUT deleting seed photo.webp
+    { path: "glasses/levitating-super-pony/photo.webp", sha: defaults["glasses/levitating-super-pony/photo.webp"] },
+    { path: "glasses/levitating-super-pony/IMG_9999.jpg", sha: "abcdef1234567890" },
+    // User drops 2 angles into glasses/bullet-rocks-glass
+    { path: "glasses/bullet-rocks-glass/1.png", sha: "1111222233334444" },
+    { path: "glasses/bullet-rocks-glass/2.png", sha: "5555666677778888" },
+    // User replaces main hero cover in covers/hero-levitating-super-pony while leaving seed portrait.webp untouched
+    { path: "covers/hero-levitating-super-pony/cover.webp", sha: "9999888877776666" },
+    { path: "covers/hero-levitating-super-pony/portrait.webp", sha: defaults["covers/hero-levitating-super-pony/portrait.webp"] },
     // User drops custom PNG into covers/category-cocktail
-    { path: "covers/category-cocktail/new-cover.png", sha: "feedface12345678" },
+    { path: "covers/collection-levitating/new-cover.png", sha: "feedface12345678" },
     // User DELETES photo.webp and uploads photo.png instead (PNG-only folder)
-    { path: "glasses/basalt-rocks/photo.png", sha: "706e67706e676f6e" },
+    { path: "glasses/tokyo-rocks/photo.png", sha: "706e67706e676f6e" },
     // User drops a PNG hero cover with an arbitrary phone name
-    { path: "covers/hero-etched-highball/IMG_2044.png", sha: "1mg20442044png00" },
+    { path: "covers/hero-bellini-baby/IMG_2044.png", sha: "1mg20442044png00" },
   ],
   defaults
 );
-const martiniAfter = cloned.products.find((p) => p.slug === "levitating-martini");
+const martiniAfter = cloned.products.find((p) => p.slug === "levitating-super-pony");
 ok(
   "new photo in glass folder wins over untouched seed photo.webp",
-  martiniAfter.images.length === 1 && martiniAfter.images[0] === "glasses/levitating-martini/IMG_9999.jpg?v=abcdef12"
+  martiniAfter.images.length === 1 && martiniAfter.images[0] === "glasses/levitating-super-pony/IMG_9999.jpg?v=abcdef12"
 );
-const saucerAfter = cloned.products.find((p) => p.slug === "champagne-saucer");
-const saucerPdp = views.productView(cloned, "champagne-saucer");
+const saucerAfter = cloned.products.find((p) => p.slug === "bullet-rocks-glass");
+const saucerPdp = views.productView(cloned, "bullet-rocks-glass");
 ok(
   "multiple photos in glass folder render gallery thumbs",
   saucerAfter.images.length === 2 && saucerPdp.html.includes("pdp__thumbs")
 );
-const heroAfter = cloned.settings.hero.find((s) => s.productSlug === "levitating-martini");
+const heroAfter = cloned.settings.hero.find((s) => s.productSlug === "levitating-super-pony");
 const homeAfter = views.homeView(cloned);
 ok(
   "replacing hero cover clears untouched default portrait so mobile updates too",
-  heroAfter.cover === "covers/hero-levitating-martini/cover.webp?v=99998888" &&
+  heroAfter.cover === "covers/hero-levitating-super-pony/cover.webp?v=99998888" &&
     !heroAfter.portraitCover &&
-    !homeAfter.html.includes("covers/hero-levitating-martini/portrait.webp")
+    !homeAfter.html.includes("covers/hero-levitating-super-pony/portrait.webp")
 );
-const cocktailCatAfter = cloned.categories.find((c) => c.slug === "cocktail");
+const cocktailCatAfter = cloned.collections.find((c) => c.slug === "levitating");
 ok(
   "new photo in category cover folder updates category cover",
-  cocktailCatAfter.cover === "covers/category-cocktail/new-cover.png?v=feedface"
+  cocktailCatAfter.cover === "covers/collection-levitating/new-cover.png?v=feedface"
 );
-const basaltAfter = cloned.products.find((p) => p.slug === "basalt-rocks");
+const basaltAfter = cloned.products.find((p) => p.slug === "tokyo-rocks");
 ok(
   "png-only folder (photo.webp deleted) becomes the product image",
-  basaltAfter.images.length === 1 && basaltAfter.images[0] === "glasses/basalt-rocks/photo.png?v=706e6770"
+  basaltAfter.images.length === 1 && basaltAfter.images[0] === "glasses/tokyo-rocks/photo.png?v=706e6770"
 );
-const etchedHeroAfter = cloned.settings.hero.find((s) => s.productSlug === "etched-highball");
+const etchedHeroAfter = cloned.settings.hero.find((s) => s.productSlug === "bellini-baby");
 ok(
   "png with arbitrary name wins hero folder",
-  etchedHeroAfter.cover === "covers/hero-etched-highball/IMG_2044.png?v=1mg20442" &&
+  etchedHeroAfter.cover === "covers/hero-bellini-baby/IMG_2044.png?v=1mg20442" &&
     !etchedHeroAfter.portraitCover
 );
 
 const admin = await import(join(root, "js/admin.js"));
-const loginScreen = admin.adminView(data);
-ok("admin shows login form without server", loginScreen.html.includes("admin__login-form") && !loginScreen.html.includes("API не настроен"));
-await admin.adminLogin("embassy2026");
-ok("admin login succeeds in static mode", admin.isAdmin() === true);
-for (const tab of ["products", "categories", "settings", "requests", "sync"]) {
-  globalThis.location.hash = `#/admin/${tab}`;
-  const panel = admin.adminView(data);
-  ok(`admin ${tab} renders visible body`, panel.html.includes("admin__body") && !panel.html.includes('class="admin__sheet"'));
-  if (tab === "settings") {
-    ok("faq removed from admin settings", !panel.html.includes("data-faq-list"));
-  }
-}
-admin.logout();
-ok("admin logout clears session", admin.isAdmin() === false);
+const botScreen = admin.adminView(data);
+ok(
+  "admin route points to the Telegram bot (no web panel)",
+  botScreen.html.includes("Админ-панель переехала в Telegram-бота") &&
+    !botScreen.html.includes("admin__login-form") &&
+    !botScreen.html.includes("data-admin-tab")
+);
+ok("nobody is signed in on the website", admin.isAdmin() === false);
+ok("telegramAdminUrl empty until the bot is configured", admin.telegramAdminUrl() === "");
+window.CE_CONFIG.telegramAdmin = "@cocktail_embassy_admin_bot";
+ok(
+  "telegramAdminUrl builds a t.me link",
+  admin.telegramAdminUrl() === "https://t.me/cocktail_embassy_admin_bot"
+);
+window.CE_CONFIG.telegramAdmin = "";
+ok("mini-games removed from the storefront", typeof views.arcadeView === "undefined");
 
 // storage quota: saveLocalOverride must survive QuotaExceededError by persisting
 // the draft WITHOUT inline data: images (they stay in memory for this session)
@@ -250,7 +252,7 @@ ls.setItem = (k, v) => {
 };
 const draft = JSON.parse(JSON.stringify(raw));
 draft.products[0].images = ["data:image/png;base64,AAAA", "glasses/x/photo.webp"];
-draft.categories[0].cover = "data:image/png;base64,BBBB";
+draft.collections[0].cover = "data:image/png;base64,BBBB";
 draft.settings.covers.homeCraft = "data:image/png;base64,CCCC";
 draft.settings.hero[0].cover = "data:image/png;base64,DDDD";
 draft.settings.hero[0].portraitCover = "data:image/png;base64,EEEE";

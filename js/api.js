@@ -383,15 +383,23 @@ export function applyFolderFiles(data, files, defaults = {}) {
     const folder = `covers/hero-${slide.productSlug}`;
     if (byFolder.has(folder)) {
       const { cover, portraitCover } = pickHeroImages(byFolder.get(folder), defaults);
-      if (cover) slide.cover = cover;
-      else delete slide.cover;
-      if (portraitCover) slide.portraitCover = portraitCover;
-      else delete slide.portraitCover;
+      // Photos uploaded in the Telegram bot (/media/…) win over the repo folders.
+      const coverIsBotUpload = String(slide.cover || "").startsWith("data:") || String(slide.cover || "").startsWith("/media/");
+      const portraitIsBotUpload = String(slide.portraitCover || "").startsWith("data:") || String(slide.portraitCover || "").startsWith("/media/");
+      if (!coverIsBotUpload) {
+        if (cover) slide.cover = cover;
+        else delete slide.cover;
+      }
+      if (!portraitIsBotUpload) {
+        if (portraitCover) slide.portraitCover = portraitCover;
+        else delete slide.portraitCover;
+      }
     }
   }
 
   const covers = { ...(settings.covers || {}) };
   for (const [key, folder] of SITE_COVER_KEYS) {
+    if (String(covers[key] || "").startsWith("data:") || String(covers[key] || "").startsWith("/media/")) continue;
     if (byFolder.has(folder)) {
       const imgs = pickFolderImages(byFolder.get(folder), defaults);
       if (imgs.length) covers[key] = imgs[0];
