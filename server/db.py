@@ -461,6 +461,7 @@ def set_product_field(slug: str, field: str, value: Any) -> None:
         "badge",
         "featured",
         "in_stock",
+        "coming_soon",
         "sort",
         "images",
         "collections",
@@ -470,7 +471,7 @@ def set_product_field(slug: str, field: str, value: Any) -> None:
         raise ValueError(f"Unsupported field {field}")
     if field in {"images", "collections", "specs"}:
         value = _json(value)
-    if field in {"featured", "in_stock"}:
+    if field in {"featured", "in_stock", "coming_soon"}:
         value = 1 if value else 0
     conn = get_conn()
     with _lock:

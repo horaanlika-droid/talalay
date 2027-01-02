@@ -2,15 +2,10 @@
 from __future__ import annotations
 
 import asyncio
-import base64
 import hashlib
-import hmac
 import json
 import logging
 import re
-import secrets
-import time
-import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -27,42 +22,6 @@ import settings as cfg
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("embassy")
-
-# ------------------------------------------------------------------ admin auth
-_ADMIN_TOKENS: dict[str, float] = {}   # token -> expiry timestamp
-_ADMIN_TTL_SECONDS = 60 * 60 * 24      # 24 h session
-_DEFAULT_WEB_PASSWORD = "embassy2026"
-
-
-def _verify_web_password(password: str) -> bool:
-    clean = (password or "").strip()
-    if not clean:
-        return False
-    custom_hash = db.get_setting("_web_admin_pw_hash", "")
-    if isinstance(custom_hash, str) and len(custom_hash) == 64:
-        digest = hashlib.sha256(clean.encode("utf-8")).hexdigest()
-        return hmac.compare_digest(digest, custom_hash)
-    expected = cfg.ADMIN_PASSWORD or _DEFAULT_WEB_PASSWORD
-    return hmac.compare_digest(clean.encode("utf-8"), expected.encode("utf-8"))
-
-
-def _require_admin(request: Request) -> None:
-    """401 unless a valid admin session token is presented."""
-    auth = request.headers.get("authorization", "")
-    if not auth.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="admin login required")
-    token = auth[7:]
-    expiry = _ADMIN_TOKENS.get(token)
-    if not expiry or time.time() > expiry:
-        _ADMIN_TOKENS.pop(token, None)
-        raise HTTPException(status_code=401, detail="admin session expired")
-
-
-def _issue_admin_token() -> str:
-    token = secrets.token_urlsafe(24)
-    _ADMIN_TOKENS[token] = time.time() + _ADMIN_TTL_SECONDS
-    return token
-
 
 class RequestItem(BaseModel):
     slug: str = Field(min_length=1, max_length=120)
@@ -293,17 +252,21 @@ def _apply_repo_folders(payload: dict[str, Any]) -> dict[str, Any]:
         if not slug:
             continue
         cover, portrait = _pick_hero_images(cfg.ROOT_DIR / "covers" / f"hero-{slug}", defaults)
-        if cover:
-            slide["cover"] = cover
-        else:
-            slide.pop("cover", None)
-        if portrait:
-            slide["portraitCover"] = portrait
-        else:
-            slide.pop("portraitCover", None)
+        if not str(slide.get("cover") or "").startswith(("data:", "/media/")):
+            if cover:
+                slide["cover"] = cover
+            else:
+                slide.pop("cover", None)
+        if not str(slide.get("portraitCover") or "").startswith(("data:", "/media/")):
+            if portrait:
+                slide["portraitCover"] = portrait
+            else:
+                slide.pop("portraitCover", None)
 
     covers_map = dict(settings.get("covers") or {})
     for key, rel_dir in _SITE_COVERS:
+        if str(covers_map.get(key) or "").startswith(("data:", "/media/")):
+            continue
         found = _pick_folder_images(cfg.ROOT_DIR / rel_dir, defaults)
         if found:
             covers_map[key] = found[0]
@@ -396,204 +359,8 @@ async def create_request(payload: RequestIn) -> RequestOut:
     return RequestOut(id=record["id"], reference=record["reference"])
 
 
-# ================================================================ admin API
-
-class AdminLoginIn(BaseModel):
-    password: str
-
-
-class AdminPasswordChangeIn(BaseModel):
-    currentPassword: str
-    newPassword: str = Field(min_length=4, max_length=200)
-
-
-class SettingsIn(BaseModel):
-    key: str
-    value: Any
-
-
-class BulkSettingsIn(BaseModel):
-    settings: dict[str, Any]
-
-
-class UploadImageIn(BaseModel):
-    filename: str = Field(default="photo.webp", max_length=200)
-    dataUrl: str
-
-
-@app.post("/api/admin/login")
-async def admin_login(payload: AdminLoginIn) -> JSONResponse:
-    if not _verify_web_password(payload.password):
-        raise HTTPException(status_code=401, detail="Неверный пароль")
-    return JSONResponse({"ok": True, "token": _issue_admin_token()})
-
-
-@app.post("/api/admin/password")
-async def admin_change_password(payload: AdminPasswordChangeIn, request: Request) -> JSONResponse:
-    _require_admin(request)
-    if not _verify_web_password(payload.currentPassword):
-        raise HTTPException(status_code=400, detail="Текущий пароль указан неверно")
-    digest = hashlib.sha256(payload.newPassword.strip().encode("utf-8")).hexdigest()
-    db.set_setting("_web_admin_pw_hash", digest)
-    return JSONResponse({"ok": True})
-
-
-@app.get("/api/admin/content")
-async def admin_content(request: Request) -> JSONResponse:
-    _require_admin(request)
-    return JSONResponse(db.get_content())
-
-
-@app.put("/api/admin/settings")
-async def admin_set_setting(payload: SettingsIn, request: Request) -> JSONResponse:
-    _require_admin(request)
-    if str(payload.key).startswith("_"):
-        raise HTTPException(status_code=400, detail="Invalid setting key")
-    db.set_setting(payload.key, payload.value)
-    return JSONResponse({"ok": True})
-
-
-@app.put("/api/admin/settings/bulk")
-async def admin_set_settings_bulk(payload: BulkSettingsIn, request: Request) -> JSONResponse:
-    _require_admin(request)
-    for key, value in payload.settings.items():
-        if not str(key).startswith("_"):
-            db.set_setting(key, value)
-    return JSONResponse({"ok": True})
-
-
-@app.post("/api/admin/upload")
-async def admin_upload_image(payload: UploadImageIn, request: Request) -> JSONResponse:
-    _require_admin(request)
-    m = re.match(r"^data:image/(webp|png|jpe?g);base64,(.+)$", payload.dataUrl.strip(), re.IGNORECASE)
-    if not m:
-        raise HTTPException(status_code=400, detail="Поддерживаются изображения WebP, PNG или JPEG")
-    ext = m.group(1).lower()
-    if ext == "jpeg":
-        ext = "jpg"
-    try:
-        raw = base64.b64decode(m.group(2))
-    except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=400, detail="Повреждённые данные изображения") from exc
-    if len(raw) > cfg.MAX_UPLOAD_MB * 1024 * 1024:
-        raise HTTPException(status_code=413, detail=f"Файл превышает {cfg.MAX_UPLOAD_MB} МБ")
-    fname = f"upload-{uuid.uuid4().hex[:12]}.{ext}"
-    out_path = cfg.MEDIA_DIR / fname
-    out_path.write_bytes(raw)
-    return JSONResponse({"ok": True, "url": f"/media/{fname}"})
-
-
-@app.put("/api/admin/products/{slug}")
-async def admin_update_product(slug: str, payload: dict, request: Request) -> JSONResponse:
-    _require_admin(request)
-    db.upsert_product(
-        slug=slug,
-        name=payload.get("name", ""),
-        subtitle=payload.get("subtitle", ""),
-        description=payload.get("description", ""),
-        price=float(payload.get("price") or 0),
-        volume=payload.get("volume", ""),
-        category_slug=payload.get("collectionSlug") or payload.get("categorySlug") or "",
-        badge=payload.get("badge", ""),
-        featured=bool(payload.get("featured")),
-        in_stock=bool(payload.get("inStock", True)),
-        coming_soon=bool(payload.get("comingSoon", False)),
-        sort=int(payload.get("sort") or 0),
-        images=payload.get("images", []),
-        collections=payload.get("collectionSlugs", []),
-        specs=payload.get("specs", {}),
-    )
-    return JSONResponse({"ok": True})
-
-
-@app.post("/api/admin/products")
-async def admin_create_product(payload: dict, request: Request) -> JSONResponse:
-    _require_admin(request)
-    base_slug = db.slugify(payload.get("slug") or payload.get("name", "item"))
-    slug = db.unique_slug("products", base_slug)
-    db.upsert_product(
-        slug=slug,
-        name=payload.get("name", ""),
-        subtitle=payload.get("subtitle", ""),
-        description=payload.get("description", ""),
-        price=float(payload.get("price") or 0),
-        volume=payload.get("volume", ""),
-        category_slug=payload.get("collectionSlug") or payload.get("categorySlug") or "",
-        badge=payload.get("badge", ""),
-        featured=bool(payload.get("featured")),
-        in_stock=bool(payload.get("inStock", True)),
-        coming_soon=bool(payload.get("comingSoon", False)),
-        sort=int(payload.get("sort") or db.next_sort("product")),
-        images=payload.get("images", []),
-        collections=payload.get("collectionSlugs", []),
-        specs=payload.get("specs", {}),
-    )
-    return JSONResponse({"ok": True, "slug": slug})
-
-
-@app.delete("/api/admin/products/{slug}")
-async def admin_delete_product(slug: str, request: Request) -> JSONResponse:
-    _require_admin(request)
-    db.delete_product(slug)
-    return JSONResponse({"ok": True})
-
-
-@app.put("/api/admin/categories/{slug}")
-@app.put("/api/admin/collections/{slug}")
-async def admin_update_category(slug: str, payload: dict, request: Request) -> JSONResponse:
-    _require_admin(request)
-    target_slug = db.slugify(payload.get("slug") or slug)
-    db.upsert_category(
-        slug=target_slug,
-        name=payload.get("name", ""),
-        blurb=payload.get("blurb", ""),
-        sort=int(payload.get("sort") or 0),
-        cover=payload.get("cover", ""),
-    )
-    if target_slug != slug:
-        conn = db.get_conn()
-        with db._lock:
-            conn.execute("UPDATE products SET category_slug = ? WHERE category_slug = ?", (target_slug, slug))
-            conn.execute("DELETE FROM categories WHERE slug = ?", (slug,))
-            conn.commit()
-    return JSONResponse({"ok": True, "slug": target_slug})
-
-
-@app.delete("/api/admin/categories/{slug}")
-@app.delete("/api/admin/collections/{slug}")
-async def admin_delete_category(slug: str, request: Request) -> JSONResponse:
-    _require_admin(request)
-    db.delete_category(slug)
-    return JSONResponse({"ok": True})
-
-
-@app.put("/api/admin/editorial-collections/{slug}")
-async def admin_update_collection(slug: str, payload: dict, request: Request) -> JSONResponse:
-    _require_admin(request)
-    db.upsert_collection(
-        slug=slug,
-        name=payload.get("name", ""),
-        subtitle=payload.get("subtitle", ""),
-        description=payload.get("description", ""),
-        image=payload.get("image", ""),
-        sort=int(payload.get("sort") or 0),
-    )
-    return JSONResponse({"ok": True})
-
-
-@app.get("/api/admin/requests")
-async def admin_list_requests(request: Request, status: str | None = None) -> JSONResponse:
-    _require_admin(request)
-    return JSONResponse(db.list_requests(status=status))
-
-
-@app.post("/api/admin/requests/{request_id}/status")
-async def admin_set_request_status(
-    request: Request, request_id: int, payload: dict
-) -> JSONResponse:
-    _require_admin(request)
-    db.set_request_status(request_id, payload.get("status", "new"))
-    return JSONResponse({"ok": True})
+# Public API only. Catalogue editing happens in the Telegram bot
+# (server/telegram_bot.py) — there is no web admin panel any more.
 
 
 @app.exception_handler(ValueError)

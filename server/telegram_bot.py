@@ -8,6 +8,8 @@ Run with the API (see main.py) or standalone: `python telegram_bot.py`.
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import hmac
 import logging
 import uuid
 from typing import Any
@@ -82,6 +84,10 @@ class AskPassword(StatesGroup):
     password = State()
 
 
+class ChangePassword(StatesGroup):
+    password = State()
+
+
 # ----------------------------------------------------------------- middleware
 def is_owner(user_id: int) -> bool:
     return bool(cfg.ADMIN_IDS) and user_id in cfg.ADMIN_IDS
@@ -92,6 +98,25 @@ def is_authorised(user_id: int) -> bool:
     if is_owner(user_id):
         return True
     return db.is_staff(user_id)
+
+
+def bot_password_configured() -> bool:
+    """A staff password exists — set in the bot (owner-only screen) or via env."""
+    stored = db.get_setting("_bot_admin_pw_hash", "")
+    return bool(cfg.ADMIN_PASSWORD) or (isinstance(stored, str) and len(stored) == 64)
+
+
+def bot_password_ok(raw: str) -> bool:
+    clean = (raw or "").strip()
+    if not clean:
+        return False
+    stored = db.get_setting("_bot_admin_pw_hash", "")
+    if isinstance(stored, str) and len(stored) == 64:
+        digest = hashlib.sha256(clean.encode("utf-8")).hexdigest()
+        return hmac.compare_digest(digest, stored)
+    if not cfg.ADMIN_PASSWORD:
+        return False
+    return hmac.compare_digest(clean.encode("utf-8"), cfg.ADMIN_PASSWORD.encode("utf-8"))
 
 
 class AdminOnly:
@@ -124,7 +149,7 @@ class AdminOnly:
 
 async def login_screen(target: Message, user_id: int) -> None:
     """Explain how to get in, without leaking the password."""
-    if not cfg.ADMIN_PASSWORD:
+    if not bot_password_configured():
         text = (
             "🔒 This is a private back office.\n\n"
             f"Your Telegram ID: {user_id}\n\n"
@@ -163,8 +188,7 @@ def main_menu_kb() -> InlineKeyboardMarkup:
     return kb(
         [
             [("📦  Products", "prod:list:0"), ("🗂  Categories", "cat:list")],
-            [("🗂  Categories", "cat:list"), ("⚙️  Site & content", "set:menu")],
-            [(f"🧾  Requests · {counts['new']} new", "req:list:new:0")],
+            [("⚙️  Site & content", "set:menu"), (f"🧾  Requests · {counts['new']} new", "req:list:new:0")],
             [("📊  Overview", "stats"), ("❓  Help", "help")],
             [("🌐  Open storefront", "link:site")],
         ]
@@ -213,6 +237,15 @@ async def whoami(message: Message) -> None:
     await message.answer(f"Your Telegram ID: {message.from_user.id}")
 
 
+@router.message(Command("search", "find"))
+async def cmd_search(message: Message, state: FSMContext) -> None:
+    await state.set_state(Search.query)
+    await message.answer(
+        "🔍 Search the catalogue — send a name, article (e.g. AG0020), "
+        "collection or word from the description. /cancel to abort."
+    )
+
+
 @router.message(Command("login", "auth"))
 async def cmd_login(message: Message, state: FSMContext) -> None:
     if is_authorised(message.from_user.id):
@@ -258,14 +291,19 @@ async def cb_help(call: CallbackQuery) -> None:
     await safe_edit(
         call.message,
         "How this works\n\n"
-        "• Products — add pieces, change price, copy, photos, stock and collection.\n"
-        "• Categories — Glassware / Barware / Acids & Other.\n"
-        "• Site & content — brand name, hero slides, announcement, contacts, legal notes.\n"
+        "• Products — add pieces, change price, copy, specs (Code, Height…), photos, stock, "
+        "coming-soon flag and collection. Use 🔍 Search (or /search) to jump to a piece; "
+        "⬆️/⬇️ move it in the catalogue order.\n"
+        "• Categories — the shop collections: name, blurb, cover photo and order.\n"
+        "• Site & content — brand, announcement, running lines, hero slides (piece, copy and "
+        "cover/portrait photos), site-wide covers, contacts, delivery & payment methods, shipping.\n"
         "• Requests — every request sent from the website lands here.\n\n"
-        "A photo sent to a product becomes its catalogue image. The first photo is the cover.\n\n"
-        "Access: the owner (ADMIN_ID) is always signed in. Anyone else enters ADMIN_PASSWORD once and stays "
+        "A photo sent to a product becomes its catalogue image. The first photo is the cover; "
+        "send the photo with the caption “cover” to put a new one first.\n\n"
+        "Access: the owner (ADMIN_ID) is always signed in and can change the staff password under "
+        "Site & content → Staff access. Anyone else enters the password once and stays "
         f"signed in for {cfg.AUTH_TTL_HOURS} hours.\n\n"
-        "Commands: /menu · /login · /logout · /cancel · /id",
+        "Commands: /menu · /search · /login · /logout · /cancel · /id",
         kb([[("⬅️  Back", "menu")]]),
     )
     await call.answer()
@@ -315,7 +353,7 @@ def products_list(page: int = 0) -> tuple[str, InlineKeyboardMarkup]:
         nav.append(("◀️", f"prod:list:{max(0, page - 1)}"))
         nav.append((f"{page + 1}/{pages}", "noop"))
         nav.append(("▶️", f"prod:list:{min(pages - 1, page + 1)}"))
-    rows.append([("➕  New piece", "prod:new")])
+    rows.append([("➕  New piece", "prod:new"), ("🔍  Search", "prod:search")])
     if nav:
         rows.append(nav)
     rows.append([("⬅️  Menu", "menu")])
@@ -338,6 +376,46 @@ async def cb_products(call: CallbackQuery) -> None:
     await call.answer()
 
 
+@router.callback_query(F.data == "prod:search")
+async def cb_product_search(call: CallbackQuery, state: FSMContext) -> None:
+    await state.set_state(Search.query)
+    await call.message.answer(
+        "🔍 Search the catalogue — send a name, article (e.g. AG0020), "
+        "collection or word from the description. /cancel to abort."
+    )
+    await call.answer()
+
+
+@router.message(Search.query, F.text)
+async def handle_product_search(message: Message, state: FSMContext) -> None:
+    query = (message.text or "").strip().lower()
+    await state.clear()
+    if not query:
+        await message.answer("Send a search word.", reply_markup=main_menu_kb())
+        return
+
+    def matches(product: dict) -> bool:
+        haystack = " ".join(
+            str(product.get(key, ""))
+            for key in ("name", "subtitle", "description", "volume", "badge", "slug", "categorySlug")
+        )
+        specs = product.get("specs") or {}
+        haystack += " " + " ".join(f"{k} {v}" for k, v in specs.items())
+        return query in haystack.lower()
+
+    found = [prod for prod in db.list_products() if matches(prod)]
+    rows = [
+        [(f"{clip(prod['name'], 30)} — {money(prod['price'])}", f"prod:view:{prod['slug']}")]
+        for prod in found[:12]
+    ]
+    rows.append([("📦 All products", "prod:list:0"), ("⬅️ Menu", "menu")])
+    if found:
+        text = f"🔍 {len(found)} match(es) for “{clip(query, 40)}”"
+    else:
+        text = f"🔍 Nothing found for “{clip(query, 40)}”. Try a shorter word or an article like AG0020."
+    await message.answer(text, reply_markup=kb(rows))
+
+
 @router.callback_query(F.data.startswith("prod:view:"))
 async def cb_product(call: CallbackQuery) -> None:
     slug = call.data.split(":", 2)[2]
@@ -358,8 +436,8 @@ async def render_product(message: Message, slug: str) -> None:
         f"Volume: {p['volume'] or '—'}\n"
         f"Collection: {category}\n"
         f"Badge: {p['badge'] or '—'}\n"
-        f"Featured: {'yes' if p['featured'] else 'no'}   ·   In stock: {'yes' if p['inStock'] else 'no'}\n"
-        f"Photos: {len(p['images'])}\n\n"
+        f"Featured: {'yes' if p['featured'] else 'no'}   ·   In stock: {'yes' if p['inStock'] else 'no'}   ·   Coming soon: {'yes' if p.get('comingSoon') else 'no'}\n"
+        f"Specs: {len(p.get('specs') or {})}   ·   Photos: {len(p['images'])}\n\n"
         f"{clip(p['description'], 260) or 'No description yet.'}\n\n"
         f"Slug: /{p['slug']}"
     )
@@ -369,6 +447,14 @@ async def render_product(message: Message, slug: str) -> None:
             [("📝 Subtitle", f"prod:edit:{slug}:subtitle"), ("📐 Volume", f"prod:edit:{slug}:volume")],
             [("📄 Description", f"prod:edit:{slug}:description"), ("🏷 Badge", f"prod:edit:{slug}:badge")],
             [("🗂 Category", f"prod:cat:{slug}")],
+            [
+                ("🧩 Specs", f"spec:view:{slug}"),
+                (
+                    ("🆕 Coming soon: on" if p.get("comingSoon") else "Coming soon: off"),
+                    f"prod:toggle:{slug}:coming_soon",
+                ),
+            ],
+            [("⬆️ Earlier in catalogue", f"prod:move:{slug}:up"), ("⬇️ Later", f"prod:move:{slug}:down")],
             [
                 (
                     ("⭐ Featured: on" if p["featured"] else "☆ Featured: off"),
@@ -391,9 +477,47 @@ async def cb_product_toggle(call: CallbackQuery) -> None:
     _, _, slug, field = call.data.split(":")
     p = db.get_product(slug)
     if p:
-        db.set_product_field(slug, field, not p["featured" if field == "featured" else "inStock"])
-        await render_product(call.message, slug)
+        current = {
+            "featured": p["featured"],
+            "in_stock": p["inStock"],
+            "coming_soon": bool(p.get("comingSoon")),
+        }
+        if field in current:
+            db.set_product_field(slug, field, not current[field])
+            await render_product(call.message, slug)
     await call.answer("Updated")
+
+
+def _move_item(items: list[dict], slug: str, delta: int, apply_sort) -> bool:
+    """Swap an item with its neighbour and rewrite the sort ladder (10, 20, 30…)."""
+    slugs = [item["slug"] for item in items]
+    if slug not in slugs:
+        return False
+    index = slugs.index(slug)
+    target = index + delta
+    if not (0 <= target < len(items)):
+        return False
+    reordered = list(items)
+    reordered[index], reordered[target] = reordered[target], reordered[index]
+    for position, item in enumerate(reordered):
+        apply_sort(item["slug"], (position + 1) * 10)
+    return True
+
+
+@router.callback_query(F.data.startswith("prod:move:"))
+async def cb_product_move(call: CallbackQuery) -> None:
+    _, _, slug, direction = call.data.split(":")
+    moved = _move_item(
+        db.list_products(),
+        slug,
+        -1 if direction == "up" else 1,
+        lambda s, v: db.set_product_field(s, "sort", v),
+    )
+    if moved:
+        await render_product(call.message, slug)
+        await call.answer("Moved")
+    else:
+        await call.answer("Already at the edge")
 
 
 @router.callback_query(F.data.startswith("prod:del:"))
@@ -442,6 +566,94 @@ async def cb_product_edit(call: CallbackQuery, state: FSMContext) -> None:
     await call.answer()
 
 
+@router.callback_query(F.data.startswith("prod:cat:set:"))
+async def cb_product_category_set(call: CallbackQuery) -> None:
+    _, _, _, slug, category = call.data.split(":")
+    db.set_product_field(slug, "category_slug", category)
+    await render_product(call.message, slug)
+    await call.answer("Category updated")
+
+
+# --------------------------------------------------------------------- specs
+async def render_specs(message: Message, slug: str) -> None:
+    p = db.get_product(slug)
+    if not p:
+        await safe_edit(message, "That piece no longer exists.", kb([[("⬅️  Products", "prod:list:0")]]))
+        return
+    specs = p.get("specs") or {}
+    lines = [f"🧩  Specs — {p['name']}", ""]
+    if specs:
+        lines += [f"• {key}: {value}" for key, value in specs.items()]
+    else:
+        lines.append("No specs yet — paste them below (one “Key: value” per line).")
+    rows: list[list[tuple[str, str]]] = []
+    for index, (key, value) in enumerate(specs.items()):
+        rows.append(
+            [
+                (f"✏️ {clip(str(key), 22)} · {clip(str(value), 22)}", f"spec:edit:{slug}:{index}"),
+                ("🗑", f"spec:del:{slug}:{index}"),
+            ]
+        )
+    rows.append([("📄 Paste all specs", f"spec:all:{slug}")])
+    rows.append([("⬅️ Back to piece", f"prod:view:{slug}")])
+    await safe_edit(message, "\n".join(lines), kb(rows))
+
+
+@router.callback_query(F.data.startswith("spec:view:"))
+async def cb_specs_view(call: CallbackQuery) -> None:
+    await render_specs(call.message, call.data.split(":", 2)[2])
+    await call.answer()
+
+
+@router.callback_query(F.data.startswith("spec:edit:"))
+async def cb_spec_edit(call: CallbackQuery, state: FSMContext) -> None:
+    _, _, slug, index_raw = call.data.split(":")
+    p = db.get_product(slug)
+    keys = list((p.get("specs") or {}).keys()) if p else []
+    index = int(index_raw)
+    if not p or not (0 <= index < len(keys)):
+        await call.answer("Spec not found", show_alert=True)
+        return
+    key = keys[index]
+    await state.set_state(EditText.value)
+    await state.update_data(kind="spec", slug=slug, field=key)
+    await call.message.answer(
+        f"✏️ {key}\n\nCurrent: {p['specs'][key]}\n\nSend the new value — or “-” to remove it. /cancel to abort."
+    )
+    await call.answer()
+
+
+@router.callback_query(F.data.startswith("spec:del:"))
+async def cb_spec_delete(call: CallbackQuery) -> None:
+    _, _, slug, index_raw = call.data.split(":")
+    p = db.get_product(slug)
+    if p:
+        specs = dict(p.get("specs") or {})
+        keys = list(specs.keys())
+        index = int(index_raw)
+        if 0 <= index < len(keys):
+            del specs[keys[index]]
+            db.set_product_field(slug, "specs", specs)
+            await call.answer("Spec removed")
+        else:
+            await call.answer("Already removed")
+        await render_specs(call.message, slug)
+        return
+    await call.answer("Not found", show_alert=True)
+
+
+@router.callback_query(F.data.startswith("spec:all:"))
+async def cb_specs_all(call: CallbackQuery, state: FSMContext) -> None:
+    slug = call.data.split(":", 2)[2]
+    await state.set_state(EditText.value)
+    await state.update_data(kind="specs", slug=slug, field="all")
+    await call.message.answer(
+        "📄 Paste the specs, one per line as “Key: value”:\n"
+        "Capacity: 300 ml\nHeight: 100 mm\nCode: AG0021\n\n/cancel to abort."
+    )
+    await call.answer()
+
+
 @router.callback_query(F.data.startswith("prod:cat:"))
 async def cb_product_category(call: CallbackQuery) -> None:
     slug = call.data.split(":", 2)[2]
@@ -458,35 +670,8 @@ async def cb_product_category(call: CallbackQuery) -> None:
     await call.answer()
 
 
-@router.callback_query(F.data.startswith("prod:cat:set:"))
-async def cb_product_category_set(call: CallbackQuery) -> None:
-    _, _, _, slug, category = call.data.split(":")
-    db.set_product_field(slug, "category_slug", category)
-    await render_product(call.message, slug)
-    await call.answer("Category updated")
 
 
-
-
-@router.callback_query(F.data.startswith("prod:img:"))
-async def cb_product_images(call: CallbackQuery) -> None:
-    slug = call.data.split(":", 2)[2]
-    p = db.get_product(slug)
-    if not p:
-        await call.answer("Not found", show_alert=True)
-        return
-    rows: list[list[tuple[str, str]]] = [[("➕  Upload photo", f"prod:img:add:{slug}")]]
-    for index, image in enumerate(p["images"]):
-        label = f"{'🖼 Cover' if index == 0 else f'🖼 Photo {index + 1}'} — {image.split('/')[-1][:18]}"
-        rows.append([(label, "noop"), ("🗑", f"prod:img:del:{slug}:{index}")])
-    rows.append([("⬅️ Back", f"prod:view:{slug}")])
-    text = (
-        f"🖼 Photos — {p['name']}\n\n"
-        f"{len(p['images'])} uploaded. The first photo is the cover on the site.\n\n"
-        "Send a photo as an image file (not as a file attachment) to add it."
-    )
-    await safe_edit(call.message, text, kb(rows))
-    await call.answer()
 
 
 @router.callback_query(F.data.startswith("prod:img:add:"))
@@ -494,7 +679,7 @@ async def cb_product_image_add(call: CallbackQuery, state: FSMContext) -> None:
     slug = call.data.split(":", 3)[3]
     await state.set_state(UploadPhoto.photo)
     await state.update_data(kind="product", slug=slug)
-    await call.message.answer("📷 Send the photo now (as a photo, compressed is fine). /cancel to abort.")
+    await call.message.answer("📷 Send the photo now (a photo or an image file). /cancel to abort.")
     await call.answer()
 
 
@@ -511,7 +696,33 @@ async def cb_product_image_delete(call: CallbackQuery) -> None:
             await call.answer("Photo removed")
         else:
             await call.answer("Already removed")
-    await cb_product_images(call)
+        await render_product_images(call.message, slug)
+        return
+    await call.answer("Not found", show_alert=True)
+
+
+async def render_product_images(message: Message, slug: str) -> None:
+    p = db.get_product(slug)
+    if not p:
+        await safe_edit(message, "That piece no longer exists.", kb([[("⬅️  Products", "prod:list:0")]]))
+        return
+    rows: list[list[tuple[str, str]]] = [[("➕  Upload photo", f"prod:img:add:{slug}")]]
+    for index, image in enumerate(p["images"]):
+        label = f"{'🖼 Cover' if index == 0 else f'🖼 Photo {index + 1}'} — {image.split('/')[-1][:18]}"
+        rows.append([(label, "noop"), ("🗑", f"prod:img:del:{slug}:{index}")])
+    rows.append([("⬅️ Back", f"prod:view:{slug}")])
+    text = (
+        f"🖼 Photos — {p['name']}\n\n"
+        f"{len(p['images'])} uploaded. The first photo is the cover on the site.\n\n"
+        "Send a photo (or an image file) to add it — with the caption “cover” it goes first."
+    )
+    await safe_edit(message, text, kb(rows))
+
+
+@router.callback_query(F.data.startswith("prod:img:"))
+async def cb_product_images(call: CallbackQuery) -> None:
+    await render_product_images(call.message, call.data.split(":", 2)[2])
+    await call.answer()
 
 
 @router.callback_query(F.data == "prod:new")
@@ -543,24 +754,37 @@ async def cb_categories(call: CallbackQuery) -> None:
     await call.answer()
 
 
-@router.callback_query(F.data.startswith("cat:view:"))
-async def cb_category_view(call: CallbackQuery) -> None:
-    slug = call.data.split(":", 2)[2]
+def category_text_kb(category: dict) -> tuple[str, InlineKeyboardMarkup]:
+    slug = category["slug"]
+    text = (
+        f"🗂 {category['name']}\n\n"
+        f"Blurb: {category['blurb'] or '—'}\n"
+        f"Cover: {clip(category.get('cover') or '— (site folder photo)', 60)}\n"
+        f"Slug: /{slug}"
+    )
+    markup = kb(
+        [
+            [("✏️ Name", f"cat:edit:{slug}:name"), ("📝 Blurb", f"cat:edit:{slug}:blurb")],
+            [("🖼 Cover photo", f"cat:img:{slug}"), ("⬆️ Earlier", f"cat:move:{slug}:up")],
+            [("⬇️ Later", f"cat:move:{slug}:down"), ("🗑 Delete", f"cat:del:{slug}")],
+            [("⬅️ Categories", "cat:list")],
+        ]
+    )
+    return text, markup
+
+
+async def render_category(message: Message, slug: str) -> None:
     category = next((c for c in db.list_categories() if c["slug"] == slug), None)
     if not category:
-        await call.answer("Not found", show_alert=True)
+        await safe_edit(message, "That category no longer exists.", kb([[("⬅️ Categories", "cat:list")]]))
         return
-    await safe_edit(
-        call.message,
-        f"🗂 {category['name']}\n\nBlurb: {category['blurb'] or '—'}\nSlug: /{category['slug']}",
-        kb(
-            [
-                [("✏️ Name", f"cat:edit:{slug}:name"), ("📝 Blurb", f"cat:edit:{slug}:blurb")],
-                [("🗑 Delete", f"cat:del:{slug}")],
-                [("⬅️ Categories", "cat:list")],
-            ]
-        ),
-    )
+    text, markup = category_text_kb(category)
+    await safe_edit(message, text, markup)
+
+
+@router.callback_query(F.data.startswith("cat:view:"))
+async def cb_category_view(call: CallbackQuery) -> None:
+    await render_category(call.message, call.data.split(":", 2)[2])
     await call.answer()
 
 
@@ -573,10 +797,56 @@ async def cb_category_edit(call: CallbackQuery, state: FSMContext) -> None:
     await call.answer()
 
 
+@router.callback_query(F.data.startswith("cat:img:"))
+async def cb_category_image(call: CallbackQuery, state: FSMContext) -> None:
+    slug = call.data.split(":", 2)[2]
+    await state.set_state(UploadPhoto.photo)
+    await state.update_data(kind="category", slug=slug)
+    await call.message.answer("📷 Send the cover photo now (a photo or an image file). /cancel to abort.")
+    await call.answer()
+
+
+@router.callback_query(F.data.startswith("cat:move:"))
+async def cb_category_move(call: CallbackQuery) -> None:
+    _, _, slug, direction = call.data.split(":")
+    categories = db.list_categories()
+
+    def apply_sort(target_slug: str, value: int) -> None:
+        category = next((c for c in categories if c["slug"] == target_slug), None)
+        if category:
+            db.upsert_category(
+                slug=target_slug,
+                name=category["name"],
+                blurb=category.get("blurb", ""),
+                sort=value,
+                cover=category.get("cover", ""),
+            )
+
+    moved = _move_item(categories, slug, -1 if direction == "up" else 1, apply_sort)
+    if moved:
+        await render_category(call.message, slug)
+        await call.answer("Moved")
+    else:
+        await call.answer("Already at the edge")
+
+
 @router.callback_query(F.data.startswith("cat:del:"))
 async def cb_category_delete(call: CallbackQuery) -> None:
-    slug = call.data.split(":", 2)[2]
-    db.delete_category(slug)
+    parts = call.data.split(":")
+    if len(parts) == 3:
+        slug = parts[2]
+        category = next((c for c in db.list_categories() if c["slug"] == slug), None)
+        if not category:
+            await call.answer("Already deleted", show_alert=True)
+            return
+        await safe_edit(
+            call.message,
+            f"Delete “{category['name']}”?\n\nIts pieces stay in the shop without a collection.",
+            kb([[("Yes, delete", f"cat:del:yes:{slug}"), ("Cancel", f"cat:view:{slug}")]]),
+        )
+        await call.answer()
+        return
+    db.delete_category(parts[3])
     text, markup = categories_text_kb()
     await safe_edit(call.message, "Deleted. Its pieces are now uncategorised.\n\n" + text, markup)
     await call.answer("Deleted")
@@ -601,6 +871,8 @@ SETTING_FIELDS = [
     ("returnsNote", "Returns note", "returnsNote"),
     ("currency", "Currency (EUR/USD/AED)", "currency"),
     ("locale", "Locale (en-AE)", "locale"),
+    ("freeShippingFrom", "Free shipping from", "freeShippingFrom"),
+    ("shippingCost", "Shipping cost", "shippingCost"),
 ]
 
 CONTACT_FIELDS = [
@@ -618,6 +890,7 @@ def settings_kb() -> InlineKeyboardMarkup:
     rows = [[(label, f"set:edit:{key}")] for key, label, _ in SETTING_FIELDS]
     rows.insert(0, [("📇  Contacts", "set:contacts"), ("🖼  Hero slides", "set:hero")])
     rows.insert(0, [("📣  Running lines", "set:lines")])
+    rows.append([("🖼  Site covers", "set:covers"), ("🚚  Delivery & payment", "set:methods")])
     rows.append([("👥  Staff access", "set:staff")])
     rows.append([("⬅️  Menu", "menu")])
     return kb(rows)
@@ -633,6 +906,8 @@ async def cb_settings(call: CallbackQuery) -> None:
         f"Announcement: {clip(s['announcement'], 60) or '—'}\n"
         f"Currency: {s['currency']}   ·   Locale: {s['locale']}\n"
         f"Hero slides: {len(s.get('hero') or [])}\n"
+        f"Free shipping from: {money(float(s.get('freeShippingFrom') or 0))}   ·   Shipping: {money(float(s.get('shippingCost') or 0))}\n"
+        f"Site covers: {len(s.get('covers') or {})}   ·   Delivery: {len(s.get('deliveryMethods') or [])}   ·   Payment: {len(s.get('paymentMethods') or [])}\n"
         f"Running lines: {len(s.get('ticker') or [])} ticker · {len(s.get('marquee') or [])} marquee\n"
         f"Email: {s.get('contacts', {}).get('email') or '—'}\n\n"
         "Tap a field to change it."
@@ -641,13 +916,13 @@ async def cb_settings(call: CallbackQuery) -> None:
     await call.answer()
 
 
-def staff_text_kb() -> tuple[str, InlineKeyboardMarkup]:
+def staff_text_kb(user_id: int = 0) -> tuple[str, InlineKeyboardMarkup]:
     staff = db.list_staff()
     owners = ", ".join(str(i) for i in cfg.ADMIN_IDS) or "—"
     lines = [
         "👥  Staff access\n",
         f"Owner (always allowed): {owners}",
-        f"Password: {'configured ✅' if cfg.ADMIN_PASSWORD else 'not set ⚠️'}",
+        f"Password: {'configured ✅' if bot_password_configured() else 'not set ⚠️'}",
         f"Session length: {cfg.AUTH_TTL_HOURS} h\n",
     ]
     rows: list[list[tuple[str, str]]] = []
@@ -659,14 +934,19 @@ def staff_text_kb() -> tuple[str, InlineKeyboardMarkup]:
             rows.append([(f"❌ Revoke {clip(name, 22)}", f"set:staff:revoke:{member['user_id']}")])
     else:
         lines.append("Nobody has signed in with the password yet.")
+    if is_owner(user_id):
+        rows.append([("🔑 Change staff password", "set:pwchange")])
     rows.append([("⬅️ Back", "set:menu")])
-    lines.append("\nChange the password in the BotHost variables (ADMIN_PASSWORD).")
+    lines.append(
+        "\nThe owner can change the password right here. The first password comes from "
+        "ADMIN_PASSWORD in the server variables; one set in the bot overrides it."
+    )
     return "\n".join(lines), kb(rows)
 
 
 @router.callback_query(F.data == "set:staff")
 async def cb_settings_staff(call: CallbackQuery) -> None:
-    text, markup = staff_text_kb()
+    text, markup = staff_text_kb(call.from_user.id if call.from_user else 0)
     await safe_edit(call.message, text, markup)
     await call.answer()
 
@@ -678,6 +958,19 @@ async def cb_settings_staff_revoke(call: CallbackQuery) -> None:
     text, markup = staff_text_kb()
     await safe_edit(call.message, text, markup)
     await call.answer("Access revoked")
+
+
+@router.callback_query(F.data == "set:pwchange")
+async def cb_staff_pwchange(call: CallbackQuery, state: FSMContext) -> None:
+    if not call.from_user or not is_owner(call.from_user.id):
+        await call.answer("Only the owner can change the staff password.", show_alert=True)
+        return
+    await state.set_state(ChangePassword.password)
+    await call.message.answer(
+        "🔑 Send the new staff password (at least 4 characters).\n\n"
+        "It stays visible in this chat history, so pick it carefully — /cancel to abort."
+    )
+    await call.answer()
 
 
 @router.callback_query(F.data == "set:contacts")
@@ -706,6 +999,127 @@ async def cb_settings_edit(call: CallbackQuery, state: FSMContext) -> None:
     )
     await call.answer()
 
+# --------------------------------------------------------------- site covers
+SITE_COVERS = [
+    ("homeCraft", "Home craft block"),
+    ("infoBanner", "Info banner"),
+    ("infoStory", "Info story split"),
+    ("ogShare", "Share image (og:image)"),
+    ("announcementImage", "Announcement picture"),
+]
+
+
+def covers_text_kb() -> tuple[str, InlineKeyboardMarkup]:
+    covers = db.get_setting("covers", {}) or {}
+    rows = [
+        [(f"{label}: {clip(str(covers.get(key) or '—'), 30)}", f"cov:up:{key}")]
+        for key, label in SITE_COVERS
+    ]
+    rows.append([("⬅️ Back", "set:menu")])
+    return (
+        "🖼  Site covers\n\nA photo uploaded here replaces that picture on the website.",
+        kb(rows),
+    )
+
+
+@router.callback_query(F.data == "set:covers")
+async def cb_site_covers(call: CallbackQuery) -> None:
+    text, markup = covers_text_kb()
+    await safe_edit(call.message, text, markup)
+    await call.answer()
+
+
+@router.callback_query(F.data.startswith("cov:up:"))
+async def cb_cover_upload(call: CallbackQuery, state: FSMContext) -> None:
+    key = call.data.split(":", 2)[2]
+    label = next((label for cover_key, label in SITE_COVERS if cover_key == key), key)
+    await state.set_state(UploadPhoto.photo)
+    await state.update_data(kind="cover", coverKey=key)
+    await call.message.answer(f"🖼 {label} — send the photo now. /cancel to abort.")
+    await call.answer()
+
+
+# ------------------------------------------------------------ delivery/payment
+METHOD_LABELS = {
+    "deliveryMethods": ("🚚 Delivery methods", "Name | Note | Fee (number)"),
+    "paymentMethods": ("💳 Payment methods", "Name | Note"),
+}
+
+
+def methods_text_kb(kind: str) -> tuple[str, InlineKeyboardMarkup]:
+    title, fmt = METHOD_LABELS[kind]
+    items = db.get_setting(kind, []) or []
+    lines = [f"{title} ({len(items)})", ""]
+    for index, method in enumerate(items, 1):
+        if kind == "deliveryMethods":
+            lines.append(
+                f"{index}. {clip(str(method.get('name', '')), 30)} — "
+                f"{clip(str(method.get('note', '')), 30)} — {money(float(method.get('fee') or 0))}"
+            )
+        else:
+            lines.append(
+                f"{index}. {clip(str(method.get('name', '')), 30)} — {clip(str(method.get('note', '')), 40)}"
+            )
+    if not items:
+        lines.append("(empty — the house list is showing)")
+    lines.append(f"\nPaste format, one method per line:\n{fmt}")
+    return (
+        "\n".join(lines),
+        kb(
+            [
+                [("📄 Paste whole list", f"met:all:{kind}")],
+                [("♻️ House copy", f"met:reset:{kind}")],
+                [("⬅️ Delivery & payment", "set:methods")],
+            ]
+        ),
+    )
+
+
+@router.callback_query(F.data == "set:methods")
+async def cb_methods_menu(call: CallbackQuery) -> None:
+    rows = [
+        [(f"{METHOD_LABELS[kind][0]} · {len(db.get_setting(kind, []) or [])}", f"met:view:{kind}")]
+        for kind in METHOD_LABELS
+    ]
+    rows.append([("⬅️ Back", "set:menu")])
+    await safe_edit(call.message, "🚚💳 Delivery & payment\n\nShown in the request form on the website.", kb(rows))
+    await call.answer()
+
+
+@router.callback_query(F.data.startswith("met:view:"))
+async def cb_methods_view(call: CallbackQuery) -> None:
+    kind = call.data.split(":", 2)[2]
+    if kind not in METHOD_LABELS:
+        await call.answer("Unknown list", show_alert=True)
+        return
+    text, markup = methods_text_kb(kind)
+    await safe_edit(call.message, text, markup)
+    await call.answer()
+
+
+@router.callback_query(F.data.startswith("met:all:"))
+async def cb_methods_all(call: CallbackQuery, state: FSMContext) -> None:
+    kind = call.data.split(":", 2)[2]
+    if kind not in METHOD_LABELS:
+        await call.answer("Unknown list", show_alert=True)
+        return
+    title, fmt = METHOD_LABELS[kind]
+    await state.set_state(EditText.value)
+    await state.update_data(kind="methods", field=kind)
+    await call.message.answer(f"📄 Paste the whole {title.lower()}, one per line:\n{fmt}\n\n/cancel to abort.")
+    await call.answer()
+
+
+@router.callback_query(F.data.startswith("met:reset:"))
+async def cb_methods_reset(call: CallbackQuery) -> None:
+    kind = call.data.split(":", 2)[2]
+    if kind in METHOD_LABELS:
+        db.set_setting(kind, list(db.DEFAULT_SETTINGS.get(kind, [])))
+        await call.answer("House copy restored")
+    text, markup = methods_text_kb(kind) if kind in METHOD_LABELS else ("Unknown list", kb([[("⬅️ Back", "set:menu")]]))
+    await safe_edit(call.message, text, markup)
+
+
 
 def hero_kb(slides: list[dict]) -> InlineKeyboardMarkup:
     rows: list[list[tuple[str, str]]] = []
@@ -729,12 +1143,10 @@ async def cb_hero(call: CallbackQuery) -> None:
     await call.answer()
 
 
-@router.callback_query(F.data.startswith("set:hero:slide:"))
-async def cb_hero_slide(call: CallbackQuery) -> None:
-    index = int(call.data.split(":")[3])
+async def render_hero_slide(message: Message, index: int) -> None:
     slides = db.get_setting("hero", []) or []
     if not (0 <= index < len(slides)):
-        await call.answer("Slide not found", show_alert=True)
+        await safe_edit(message, "Slide not found.", kb([[("⬅️ Slides", "set:hero")]]))
         return
     slide = slides[index]
     text = (
@@ -744,10 +1156,12 @@ async def cb_hero_slide(call: CallbackQuery) -> None:
         f"Headline: {slide.get('title') or '—'}\n"
         f"Name: {slide.get('name') or '—'}\n"
         f"Subtitle: {slide.get('subtitle') or '—'}\n"
-        f"Copy: {clip(slide.get('copy', ''), 200) or '—'}"
+        f"Copy: {clip(slide.get('copy', ''), 200) or '—'}\n"
+        f"Cover: {clip(str(slide.get('cover') or '—'), 60)}\n"
+        f"Portrait: {clip(str(slide.get('portraitCover') or '—'), 60)}"
     )
     await safe_edit(
-        call.message,
+        message,
         text,
         kb(
             [
@@ -755,11 +1169,41 @@ async def cb_hero_slide(call: CallbackQuery) -> None:
                 [("Kicker", f"set:hero:field:{index}:kicker"), ("Headline", f"set:hero:field:{index}:title")],
                 [("Name", f"set:hero:field:{index}:name"), ("Subtitle", f"set:hero:field:{index}:subtitle")],
                 [("Copy line", f"set:hero:field:{index}:copy")],
+                [("🖼 Cover photo", f"set:hero:img:{index}:cover"), ("🖼 Portrait photo", f"set:hero:img:{index}:portraitCover")],
+                [("🗑 Delete slide", f"set:hero:delone:{index}")],
                 [("⬅️ Slides", "set:hero")],
             ]
         ),
     )
+
+
+@router.callback_query(F.data.startswith("set:hero:slide:"))
+async def cb_hero_slide(call: CallbackQuery) -> None:
+    await render_hero_slide(call.message, int(call.data.split(":")[3]))
     await call.answer()
+
+
+@router.callback_query(F.data.startswith("set:hero:img:"))
+async def cb_hero_image(call: CallbackQuery, state: FSMContext) -> None:
+    _, _, _, index_raw, field = call.data.split(":")
+    label = "portrait cover" if field == "portraitCover" else "cover"
+    await state.set_state(UploadPhoto.photo)
+    await state.update_data(kind="hero", index=int(index_raw), field=field)
+    await call.message.answer(f"🖼 Send the {label} photo now. /cancel to abort.")
+    await call.answer()
+
+
+@router.callback_query(F.data.startswith("set:hero:delone:"))
+async def cb_hero_delete_one(call: CallbackQuery) -> None:
+    index = int(call.data.split(":")[3])
+    slides = db.get_setting("hero", []) or []
+    if 0 <= index < len(slides):
+        slides.pop(index)
+        db.set_setting("hero", slides)
+        await call.answer("Slide deleted")
+    else:
+        await call.answer("Already gone")
+    await cb_hero(call)
 
 
 @router.callback_query(F.data.startswith("set:hero:pick:"))
@@ -789,8 +1233,14 @@ async def cb_hero_set(call: CallbackQuery) -> None:
             "copy": slides[index].get("copy") or product["description"][:150],
         }
     )
+    # Folder-based covers follow the piece; photos uploaded in the bot (/media/…) stay.
+    if str(slides[index].get("cover") or "").startswith("covers/hero-"):
+        slides[index]["cover"] = f"covers/hero-{slug}/cover.webp"
+    if str(slides[index].get("portraitCover") or "").startswith("covers/hero-"):
+        slides[index]["portraitCover"] = f"covers/hero-{slug}/portrait.webp"
     db.set_setting("hero", slides)
-    await cb_hero_slide(call)
+    await render_hero_slide(call.message, index)
+    await call.answer("Piece set")
 
 
 @router.callback_query(F.data.startswith("set:hero:field:"))
@@ -1169,14 +1619,15 @@ async def cb_request_mail(call: CallbackQuery) -> None:
 # ------------------------------------------------------------------- password
 @router.message(AskPassword.password, F.text)
 async def handle_password(message: Message, state: FSMContext) -> None:
-    import hmac
-
     raw = (message.text or "").strip()
     await state.clear()
-    if not cfg.ADMIN_PASSWORD:
-        await message.answer("No password is configured on the server. Set ADMIN_PASSWORD in BotHost.")
+    if not bot_password_configured():
+        await message.answer(
+            "No staff password is configured yet. The owner can set one in "
+            "Site & content → Staff access, or set ADMIN_PASSWORD in the server variables."
+        )
         return
-    if not hmac.compare_digest(raw.encode(), cfg.ADMIN_PASSWORD.encode()):
+    if not bot_password_ok(raw):
         await message.answer("❌ Wrong password. Try again with /login.")
         return
     db.grant_staff(
@@ -1189,6 +1640,22 @@ async def handle_password(message: Message, state: FSMContext) -> None:
         f"{cfg.AUTH_TTL_HOURS} hours. Send /logout to end the session.",
     )
     await show_main_menu(message, state)
+
+
+@router.message(ChangePassword.password, F.text)
+async def handle_change_password(message: Message, state: FSMContext) -> None:
+    raw = (message.text or "").strip()
+    await state.clear()
+    if not is_owner(message.from_user.id):
+        await message.answer("Only the owner can change the staff password.")
+        return
+    if len(raw) < 4:
+        await message.answer("Password is too short — at least 4 characters. Try again from Staff access.")
+        return
+    digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    db.set_setting("_bot_admin_pw_hash", digest)
+    text, markup = staff_text_kb(message.from_user.id)
+    await message.answer("✅ Staff password changed.\n\n" + text, reply_markup=markup)
 
 
 # ------------------------------------------------------------- text input FSM
@@ -1229,8 +1696,12 @@ async def handle_edit_text(message: Message, state: FSMContext) -> None:
                 name=raw if field == "name" else category["name"],
                 blurb=raw if field == "blurb" else category["blurb"],
                 sort=category["sort"],
+                cover=category.get("cover", ""),
             )
-        text, markup = categories_text_kb()
+            category = next((c for c in db.list_categories() if c["slug"] == slug), category)
+            text, markup = category_text_kb(category)
+        else:
+            text, markup = categories_text_kb()
         await message.answer("Saved.\n\n" + text, reply_markup=markup)
         return
 
@@ -1240,6 +1711,15 @@ async def handle_edit_text(message: Message, state: FSMContext) -> None:
             if not raw.isalpha():
                 await message.answer("Currency must be a three-letter code, e.g. EUR.")
                 return
+        if field in {"freeShippingFrom", "shippingCost"}:
+            try:
+                value = float(raw.replace(",", ".").replace("€", "").replace("AED", "").strip())
+            except ValueError:
+                await message.answer("Send a number, e.g. 750")
+                return
+            db.set_setting(field, int(value) if value.is_integer() else value)
+            await message.answer("Saved.\n\n" + _settings_summary(), reply_markup=settings_kb())
+            return
         if field.startswith("contacts."):
             key = field.split(".", 1)[1]
             contacts = db.get_setting("contacts", {}) or {}
@@ -1250,13 +1730,93 @@ async def handle_edit_text(message: Message, state: FSMContext) -> None:
         await message.answer("Saved.\n\n" + _settings_summary(), reply_markup=settings_kb())
         return
 
+    if kind == "spec":
+        slug = data["slug"]
+        p = db.get_product(slug)
+        if not p:
+            await message.answer("Piece not found.", reply_markup=main_menu_kb())
+            return
+        specs = dict(p.get("specs") or {})
+        if raw in {"-", "—"}:
+            specs.pop(field, None)
+        else:
+            specs[field] = raw
+        db.set_product_field(slug, "specs", specs)
+        await render_specs(message, slug)
+        return
+
+    if kind == "specs":
+        slug = data["slug"]
+        if not db.get_product(slug):
+            await message.answer("Piece not found.", reply_markup=main_menu_kb())
+            return
+        specs: dict[str, str] = {}
+        for row in raw.splitlines():
+            row = row.strip().lstrip("•-* ").strip()
+            if not row:
+                continue
+            if ":" in row:
+                key, value = row.split(":", 1)
+            elif "=" in row:
+                key, value = row.split("=", 1)
+            else:
+                continue
+            key, value = key.strip(), value.strip()
+            if key:
+                specs[key] = value
+        if not specs:
+            await message.answer("No “Key: value” lines found — nothing changed.")
+            return
+        db.set_product_field(slug, "specs", specs)
+        await render_specs(message, slug)
+        return
+
+    if kind == "methods":
+        kind_key = field
+        if kind_key not in METHOD_LABELS:
+            await message.answer("Unknown list.", reply_markup=main_menu_kb())
+            return
+        items: list[dict] = []
+        used_ids: set[str] = set()
+        for row in raw.splitlines():
+            parts = [part.strip() for part in row.split("|")]
+            name = parts[0] if parts else ""
+            if not name:
+                continue
+            note = parts[1] if len(parts) > 1 else ""
+            base = db.slugify(name)
+            if base == "item":
+                base = f"method-{len(items) + 1}"
+            method_id, suffix = base, 2
+            while method_id in used_ids:
+                method_id = f"{base}-{suffix}"
+                suffix += 1
+            used_ids.add(method_id)
+            item: dict[str, Any] = {"id": method_id, "name": name, "note": note}
+            if kind_key == "deliveryMethods":
+                fee_raw = parts[2] if len(parts) > 2 else "0"
+                try:
+                    fee = float(fee_raw.replace(",", ".").replace("€", "").strip() or 0)
+                except ValueError:
+                    await message.answer(f"Fee “{fee_raw}” for “{name}” is not a number — nothing changed.")
+                    return
+                item["fee"] = int(fee) if fee.is_integer() else fee
+            items.append(item)
+        if not items:
+            await message.answer("That list was empty — nothing changed.")
+            return
+        db.set_setting(kind_key, items)
+        text, markup = methods_text_kb(kind_key)
+        await message.answer("Saved.\n\n" + text, reply_markup=markup)
+        return
+
     if kind == "hero":
         index = int(data["index"])
         slides = db.get_setting("hero", []) or []
         if 0 <= index < len(slides):
             slides[index][field] = raw
             db.set_setting("hero", slides)
-        await message.answer("Saved.\n\nHero slides updated.", reply_markup=hero_kb(slides))
+        await render_hero_slide(message, index)
         return
 
     await message.answer("Nothing to update.", reply_markup=main_menu_kb())
@@ -1270,6 +1830,7 @@ def _settings_summary() -> str:
         f"Tagline: {clip(s['tagline'], 60)}\n"
         f"Announcement: {clip(s['announcement'], 60) or '—'}\n"
         f"Currency: {s['currency']}   ·   Locale: {s['locale']}\n"
+        f"Free shipping from: {money(float(s.get('freeShippingFrom') or 0))}   ·   Shipping: {money(float(s.get('shippingCost') or 0))}\n"
         f"Running lines: {len(s.get('ticker') or [])} ticker · {len(s.get('marquee') or [])} marquee"
     )
 
@@ -1324,16 +1885,16 @@ async def handle_new_product_price(message: Message, state: FSMContext) -> None:
 
 
 # ------------------------------------------------------------------ photo FSM
-@router.message(UploadPhoto.photo, F.photo)
-async def handle_photo(message: Message, state: FSMContext, bot: Bot) -> None:
+async def _apply_uploaded_photo(
+    message: Message, state: FSMContext, bot: Bot, file_id: str, ext: str, caption: str | None
+) -> None:
     data = await state.get_data()
     kind = data.get("kind")
     slug = data.get("slug")
     await state.clear()
 
-    file_id = message.photo[-1].file_id
     cfg.MEDIA_DIR.mkdir(parents=True, exist_ok=True)
-    filename = f"{uuid.uuid4().hex[:12]}.jpg"
+    filename = f"{uuid.uuid4().hex[:12]}.{ext}"
     target = cfg.MEDIA_DIR / filename
     await bot.download(file_id, destination=target)
     url = f"/media/{filename}"
@@ -1344,7 +1905,7 @@ async def handle_photo(message: Message, state: FSMContext, bot: Bot) -> None:
             await message.answer("Piece not found.")
             return
         images = list(p["images"])
-        if message.caption and message.caption.strip().lower() in {"cover", "first"}:
+        if caption and caption.strip().lower() in {"cover", "first"}:
             images.insert(0, url)
         else:
             images.append(url)
@@ -1352,6 +1913,58 @@ async def handle_photo(message: Message, state: FSMContext, bot: Bot) -> None:
         await message.answer(f"Photo added ({len(images)} total).")
         await render_product(message, slug)
         return
+
+    if kind == "category":
+        category = next((c for c in db.list_categories() if c["slug"] == slug), None)
+        if not category:
+            await message.answer("Category not found.")
+            return
+        db.upsert_category(
+            slug=slug,
+            name=category["name"],
+            blurb=category.get("blurb", ""),
+            sort=category["sort"],
+            cover=url,
+        )
+        await message.answer("Cover saved.")
+        await render_category(message, slug)
+        return
+
+    if kind == "cover":
+        covers = dict(db.get_setting("covers", {}) or {})
+        covers[data.get("coverKey", "")] = url
+        db.set_setting("covers", covers)
+        text, markup = covers_text_kb()
+        await message.answer("Saved.\n\n" + text, reply_markup=markup)
+        return
+
+    if kind == "hero":
+        index = int(data.get("index", -1))
+        slides = db.get_setting("hero", []) or []
+        if 0 <= index < len(slides):
+            slides[index][data.get("field", "cover")] = url
+            db.set_setting("hero", slides)
+            await render_hero_slide(message, index)
+            return
+        await message.answer("Slide not found.")
+        return
+
+    await message.answer("Nothing to update.", reply_markup=main_menu_kb())
+
+
+@router.message(UploadPhoto.photo, F.photo)
+async def handle_photo(message: Message, state: FSMContext, bot: Bot) -> None:
+    await _apply_uploaded_photo(message, state, bot, message.photo[-1].file_id, "jpg", message.caption)
+
+
+@router.message(UploadPhoto.photo, F.document)
+async def handle_photo_document(message: Message, state: FSMContext, bot: Bot) -> None:
+    mime = (message.document.mime_type or "").lower()
+    exts = {"image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/jpeg": "jpg"}
+    if mime not in exts:
+        await message.answer("That file is not an image. Send a photo or an image file. /cancel to abort.")
+        return
+    await _apply_uploaded_photo(message, state, bot, message.document.file_id, exts[mime], message.caption)
 
 
 @router.message(UploadPhoto.photo)

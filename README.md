@@ -31,7 +31,7 @@ Live site: **https://horaanlika-droid.github.io/talalay/**
 | Part | Where it runs | What it does |
 | --- | --- | --- |
 | **Storefront** (`index.html`, `css/`, `js/`, `glasses/`, `covers/`, `packaging/`, `data/`) | GitHub Pages | iOS-style catalogue: hero carousel, shop with search/filters, product pages, collections, request form |
-| **Back office** (`server/`) | BotHost | REST API + Telegram admin bot + `#/admin` web panel |
+| **Back office** (`server/`) | BotHost | Public REST API + Telegram admin bot — the admin panel lives in the bot, not on the website |
 
 ---
 
@@ -109,38 +109,51 @@ Open `js/config.js` and set the URL of the BotHost service:
 ```js
 window.CE_CONFIG = {
   apiBase: "https://your-service.bothost.ru",
+  telegramAdmin: "cocktail_embassy_admin_bot", // bot username, without "@"
   requestEmail: "bartending.solution.uae@gmail.com",
 };
 ```
 
 With `apiBase` set, the catalogue and every request come from the bot/API.
 Leave it empty and the site keeps running on its bundled data.
+With `telegramAdmin` set, the header/footer "Admin bot" links (and the old
+`#/admin` address) open the Telegram bot — there is no admin panel on the site.
 
 ---
 
 ## The Telegram back office
 
 Everything the storefront shows is editable from the bot — no code, no redeploy.
+There is no web admin panel: manage the shop from the Telegram chat (`/start`),
+where each section is buttons and short prompts.
 
 * **Products** — name, subtitle, description, price, volume, badge, collection,
-  featured flag, in-stock flag, photos (send a photo to upload).
-* **Collections** — filters in the shop (Bullet, Flowers, Levitating, …).
+  featured / in-stock / coming-soon flags, catalogue order (⬆️/⬇️), specs
+  (paste "Key: value" lines — Code, Height, Diameter…), photos (send a photo or
+  an image file; caption `cover` puts it first), and 🔍 search by name,
+  article or word.
+* **Collections** — name, blurb, cover photo and order; they are the filters
+  in the shop (Bullet, Flowers, Levitating, …).
 * **Running lines** — the two strips that carry live copy across the top of every
   page (`ticker`) and under the hero on the home page (`marquee`). Add, edit, delete,
   reorder or paste a whole list at a time; `♻️ House copy` puts the built-in lines
   back. On the marquee, `*word*` prints in italic. Both fall back to the bundled
   copy if a list is emptied.
 * **Site & content** — brand, tagline, announcement bar, about paragraph, price note,
-  request note, shipping and returns copy, currency, locale, all contact details,
-  and the hero slides (which piece, headline, kicker, copy).
+  request note, shipping and returns copy, currency, locale, free-shipping
+  threshold and shipping cost, all contact details, the site-wide cover photos,
+  delivery & payment methods (paste a whole list at a time), and the hero
+  slides (which piece, headline, kicker, copy, cover & portrait photos).
 * **Requests** — new website requests arrive as messages with accept / in-progress /
   done / cancel actions, item list, totals and a reply link.
-* **Staff access** — the owner ID is always signed in; colleagues enter the password
-  once and stay signed in for `AUTH_TTL_HOURS` (72 h by default), revocable from the bot.
+* **Staff access** — the owner ID is always signed in and can change the staff
+  password right in the bot (Site & content → Staff access); `ADMIN_PASSWORD`
+  is only the initial one. Colleagues enter the password once and stay signed
+  in for `AUTH_TTL_HOURS` (72 h by default), revocable from the bot.
 
 ### Bot commands
 
-`/start` · `/menu` · `/login` · `/logout` · `/cancel` · `/id`
+`/start` · `/menu` · `/search` · `/login` · `/logout` · `/cancel` · `/id`
 
 `/id` shows the numeric Telegram ID — that is the value for `ADMIN_ID`.
 
@@ -157,7 +170,7 @@ Everything the storefront shows is editable from the bot — no code, no redeplo
 | --- | --- | --- |
 | `TELEGRAM_BOT_TOKEN` | ✅ | token from @BotFather |
 | `ADMIN_ID` | ✅ | your numeric Telegram ID (`/id` in the bot, or @userinfobot) |
-| `ADMIN_PASSWORD` | ✅ | password for staff/second editors |
+| `ADMIN_PASSWORD` | ✅ | initial staff password (the owner can change it later inside the bot) |
 | `PUBLIC_API_URL` | auto | public service URL; detected automatically when the host exposes it |
 | `STOREFRONT_URL` | auto | site URL used in bot messages |
 | `PORT`, `DB_PATH`, `MEDIA_DIR`, `CORS_ORIGINS`, `AUTH_TTL_HOURS` | auto | sensible defaults |
@@ -165,7 +178,8 @@ Everything the storefront shows is editable from the bot — no code, no redeplo
 The SQLite database and the uploaded photos live in `server/data/` and `server/media/`.
 Attach a persistent volume to those two paths so content survives redeploys.
 
-4. Open the bot → `/start` → sign in with the password → edit the catalogue.
+4. Open the bot → `/start` → the owner is straight in (staff enter the password
+   once) → edit the catalogue from the buttons.
 5. Copy the service URL into `js/config.js` (`apiBase`) and push — the site is now live-wired.
 
 API surface: `GET /api/content`, `GET /api/health`, `POST /api/requests`, `GET /media/<file>`.

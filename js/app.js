@@ -9,18 +9,16 @@ import {
   productView,
   requestView,
   infoView,
-  arcadeView,
   notFoundView,
   adminView,
 } from "./views.js";
-import { isAdmin, logout } from "./admin.js";
+import { telegramAdminUrl } from "./admin.js";
 
 const app = document.getElementById("app");
 const NAV_ITEMS = [
   { key: "home", href: "#/", label: "Home" },
   { key: "shop", href: "#/shop", label: "Shop" },
   { key: "info", href: "#/info", label: "The Embassy" },
-  { key: "games", href: "#/games", label: "Games" },
 ];
 
 /* ------------------------------------------------------------ ticker */
@@ -90,9 +88,7 @@ function tabbarInnerHTML() {
   return `<a class="tab" href="#/" data-tab="home">${icon("home")}<span>Home</span></a>
     <a class="tab" href="#/shop" data-tab="shop">${icon("shop")}<span>Shop</span></a>
     <a class="tab" href="#/request" data-tab="request">${icon("bag")}<span>Request</span><span class="tab__badge" data-tab-badge hidden>0</span></a>
-    <a class="tab" href="#/games" data-tab="games">${icon("game")}<span>Games</span></a>
-    <a class="tab" href="#/info" data-tab="info">${icon("info")}<span>Info</span></a>
-    ${isAdmin() ? `<a class="tab" href="#/admin" data-tab="admin">${icon("sliders")}<span>Admin</span></a>` : ""}`;
+    <a class="tab" href="#/info" data-tab="info">${icon("info")}<span>Info</span></a>`;
 }
 
 function shellHTML() {
@@ -109,7 +105,7 @@ function shellHTML() {
           (item) => `<a class="nav__link" href="${item.href}" data-navlink="${item.key}">${item.label}</a>`
         ).join("")}
         <a class="nav__link" href="#/request" data-navlink="request">Request</a>
-        <a class="nav__link" href="#/admin" data-navlink="admin">Admin</a>
+        <a class="nav__link" href="${attr(telegramAdminUrl() || "#/admin")}" data-navlink="admin">${telegramAdminUrl() ? "Admin bot" : "Admin"}</a>
       </nav>
       <a class="iconbtn" href="#/request" aria-label="Open request" data-cartbtn>
         ${icon("bag")}
@@ -160,7 +156,7 @@ function footerHTML(data) {
   </div>
   <div class="footer__base">
     <span>© ${new Date().getFullYear()} ${esc(s.brand || "Cocktail Embassy")}. All rights reserved.</span>
-    <span>${esc(s.priceNote || "")}${s.priceNote ? " · " : ""}<a href="#/admin" class="footer__admin-link">Admin</a></span>
+    <span>${esc(s.priceNote || "")}${s.priceNote ? " · " : ""}<a href="${attr(telegramAdminUrl() || "#/admin")}" class="footer__admin-link">Admin bot</a></span>
   </div>`;
 }
 
@@ -229,7 +225,6 @@ const routeDefs = [
     nav: "shop",
   },
   { test: (s) => s[0] === "request", view: (data) => requestView(data), tab: "request", nav: "request" },
-  { test: (s) => s[0] === "games", view: (data) => arcadeView(data), tab: "games", nav: "games" },
   { test: (s) => s[0] === "info", view: (data) => infoView(data), tab: "info", nav: "info" },
   { test: (s) => s[0] === "admin", view: (data) => adminView(data), tab: "admin", nav: "admin" },
 ];
@@ -243,7 +238,7 @@ function routeDepth(segments) {
   return 1;
 }
 
-const NAV_LABELS = { home: "Cocktail Embassy", shop: "Catalogue", info: "The Embassy", games: "Mini-games", request: "Trade request" };
+const NAV_LABELS = { home: "Cocktail Embassy", shop: "Catalogue", info: "The Embassy", request: "Trade request" };
 
 let currentRoute = null;
 let currentView = { theme: "light" };
@@ -441,14 +436,6 @@ request.subscribe(updateBadges);
 window.addEventListener("scroll", () => updateNavTheme(), { passive: true });
 window.addEventListener("resize", () => updateNavTheme(), { passive: true });
 window.addEventListener("hashchange", render);
-window.addEventListener("ce-auth-changed", () => {
-  const tabbar = document.querySelector("[data-tabbar]");
-  if (tabbar) {
-    tabbar.innerHTML = tabbarInnerHTML();
-    updateBadges();
-    updateActiveNav(currentRoute);
-  }
-});
 window.addEventListener("ce-content-updated", () => {
   const data = state.content;
   if (!data) return;
