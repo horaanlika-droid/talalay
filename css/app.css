@@ -367,7 +367,7 @@ main {
   margin-right: auto;
 }
 .brand img {
-  height: 22px;
+  height: 40px;
   width: auto;
   filter: none;
   transition: filter 0.3s;
@@ -2207,7 +2207,7 @@ main {
     font-size: 18px;
   }
   .brand img {
-    height: 26px;
+    height: 44px;
   }
   .nav__search {
     display: flex;

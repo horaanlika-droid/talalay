@@ -144,6 +144,7 @@ where each section is buttons and short prompts.
   threshold and shipping cost, all contact details, the site-wide cover photos,
   delivery & payment methods (paste a whole list at a time), and the hero
   slides (which piece, headline, kicker, copy, cover & portrait photos).
+* **Editorial collections** — story pages from *Site & content*: name, subtitle, description, picture, order; create, edit, move and delete.
 * **Requests** — new website requests arrive as messages with accept / in-progress /
   done / cancel actions, item list, totals and a reply link.
 * **Staff access** — the owner ID is always signed in and can change the staff

@@ -63,6 +63,10 @@ class NewCategory(StatesGroup):
     name = State()
 
 
+class NewEditorial(StatesGroup):
+    name = State()
+
+
 class NewProduct(StatesGroup):
     name = State()
     price = State()
@@ -295,8 +299,9 @@ async def cb_help(call: CallbackQuery) -> None:
         "coming-soon flag and collection. Use 🔍 Search (or /search) to jump to a piece; "
         "⬆️/⬇️ move it in the catalogue order.\n"
         "• Categories — the shop collections: name, blurb, cover photo and order.\n"
+        "• Editorial collections — story pages (name, subtitle, description, picture, order).\n"
         "• Site & content — brand, announcement, running lines, hero slides (piece, copy and "
-        "cover/portrait photos), site-wide covers, contacts, delivery & payment methods, shipping.\n"
+        "cover/portrait photos), editorial collections, site-wide covers, contacts, delivery & payment, shipping.\n"
         "• Requests — every request sent from the website lands here.\n\n"
         "A photo sent to a product becomes its catalogue image. The first photo is the cover; "
         "send the photo with the caption “cover” to put a new one first.\n\n"
@@ -859,6 +864,153 @@ async def cb_category_new(call: CallbackQuery, state: FSMContext) -> None:
     await call.answer()
 
 
+# ------------------------------------------------------- editorial collections
+def editorial_text_kb() -> tuple[str, InlineKeyboardMarkup]:
+    collections = db.list_collections()
+    rows: list[list[tuple[str, str]]] = []
+    for c in collections:
+        rows.append([(f"{clip(c['name'], 30)}", f"ed:view:{c['slug']}")])
+    rows.append([("➕  New editorial collection", "ed:new")])
+    rows.append([("⬅️  Site & content", "set:menu")])
+    text = (
+        f"📚  Editorial collections ({len(collections)})\n\n"
+        "Story-style collections shown on the storefront (name, subtitle, description and picture). "
+        "Pieces are linked to them from the product card."
+    )
+    if not collections:
+        text = (
+            "📚  Editorial collections\n\nNone yet. Create the first one below."
+        )
+    return text, kb(rows)
+
+
+@router.callback_query(F.data == "ed:list")
+async def cb_editorial_list(call: CallbackQuery) -> None:
+    text, markup = editorial_text_kb()
+    await safe_edit(call.message, text, markup)
+    await call.answer()
+
+
+def editorial_view_kb(collection: dict) -> tuple[str, InlineKeyboardMarkup]:
+    slug = collection["slug"]
+    text = (
+        f"📚  {collection['name']}\n\n"
+        f"Subtitle: {collection.get('subtitle') or '—'}\n"
+        f"Description: {clip(collection.get('description') or '—', 120)}\n"
+        f"Picture: {clip(collection.get('image') or '— (none)', 60)}\n"
+        f"Slug: /{slug}"
+    )
+    markup = kb(
+        [
+            [("✏️ Name", f"ed:edit:{slug}:name"), ("🔤 Subtitle", f"ed:edit:{slug}:subtitle")],
+            [("📝 Description", f"ed:edit:{slug}:description"), ("🖼 Picture", f"ed:img:{slug}")],
+            [("⬆️ Earlier", f"ed:move:{slug}:up"), ("⬇️ Later", f"ed:move:{slug}:down")],
+            [("🗑 Delete", f"ed:del:{slug}")],
+            [("⬅️ Editorial collections", "ed:list")],
+        ]
+    )
+    return text, markup
+
+
+async def render_editorial(message: Message, slug: str) -> None:
+    collection = next((c for c in db.list_collections() if c["slug"] == slug), None)
+    if not collection:
+        await safe_edit(message, "That collection no longer exists.", kb([[("⬅️ Editorial collections", "ed:list")]]))
+        return
+    text, markup = editorial_view_kb(collection)
+    await safe_edit(message, text, markup)
+
+
+@router.callback_query(F.data.startswith("ed:view:"))
+async def cb_editorial_view(call: CallbackQuery) -> None:
+    await render_editorial(call.message, call.data.split(":", 2)[2])
+    await call.answer()
+
+
+@router.callback_query(F.data.startswith("ed:edit:"))
+async def cb_editorial_edit(call: CallbackQuery, state: FSMContext) -> None:
+    _, _, slug, field = call.data.split(":")
+    await state.set_state(EditText.value)
+    await state.update_data(kind="editorial", slug=slug, field=field)
+    await call.message.answer("Send the new value. /cancel to abort.")
+    await call.answer()
+
+
+@router.callback_query(F.data.startswith("ed:img:"))
+async def cb_editorial_image(call: CallbackQuery, state: FSMContext) -> None:
+    slug = call.data.split(":", 2)[2]
+    await state.set_state(UploadPhoto.photo)
+    await state.update_data(kind="editorial", slug=slug)
+    await call.message.answer("📷 Send the picture now (a photo or an image file). /cancel to abort.")
+    await call.answer()
+
+
+@router.callback_query(F.data.startswith("ed:move:"))
+async def cb_editorial_move(call: CallbackQuery) -> None:
+    _, _, slug, direction = call.data.split(":")
+    collections = db.list_collections()
+
+    def apply_sort(target_slug: str, value: int) -> None:
+        c = next((x for x in collections if x["slug"] == target_slug), None)
+        if c:
+            db.upsert_collection(
+                slug=target_slug,
+                name=c["name"],
+                subtitle=c.get("subtitle", ""),
+                description=c.get("description", ""),
+                image=c.get("image", ""),
+                sort=value,
+            )
+
+    if _move_item(collections, slug, -1 if direction == "up" else 1, apply_sort):
+        await render_editorial(call.message, slug)
+        await call.answer("Moved")
+    else:
+        await call.answer("Already at the edge")
+
+
+@router.callback_query(F.data.startswith("ed:del:"))
+async def cb_editorial_delete(call: CallbackQuery) -> None:
+    parts = call.data.split(":")
+    if len(parts) == 3:
+        slug = parts[2]
+        collection = next((c for c in db.list_collections() if c["slug"] == slug), None)
+        if not collection:
+            await call.answer("Already deleted", show_alert=True)
+            return
+        await safe_edit(
+            call.message,
+            f"Delete “{collection['name']}”?\n\nIts pieces stay in the shop; only the editorial page is removed.",
+            kb([[("Yes, delete", f"ed:del:yes:{slug}"), ("Cancel", f"ed:view:{slug}")]]),
+        )
+        await call.answer()
+        return
+    db.delete_collection(parts[3])
+    text, markup = editorial_text_kb()
+    await safe_edit(call.message, "Deleted.\n\n" + text, markup)
+    await call.answer("Deleted")
+
+
+@router.callback_query(F.data == "ed:new")
+async def cb_editorial_new(call: CallbackQuery, state: FSMContext) -> None:
+    await state.set_state(NewEditorial.name)
+    await call.message.answer("📚 New editorial collection\n\nSend the name (e.g. Acids & Essentials).")
+    await call.answer()
+
+
+@router.message(NewEditorial.name, F.text)
+async def handle_new_editorial(message: Message, state: FSMContext) -> None:
+    name = (message.text or "").strip()
+    if not name:
+        await message.answer("Send a name.")
+        return
+    await state.clear()
+    slug = db.unique_slug("collections", db.slugify(name))
+    db.upsert_collection(slug=slug, name=name, sort=db.next_sort("collection"))
+    text, markup = editorial_view_kb(next(c for c in db.list_collections() if c["slug"] == slug))
+    await message.answer(f"Collection “{name}” created. Add a subtitle, description and picture.\n\n" + text, reply_markup=markup)
+
+
 # -------------------------------------------------------------------- settings
 SETTING_FIELDS = [
     ("brand", "Brand name", "brand"),
@@ -890,7 +1042,8 @@ def settings_kb() -> InlineKeyboardMarkup:
     rows = [[(label, f"set:edit:{key}")] for key, label, _ in SETTING_FIELDS]
     rows.insert(0, [("📇  Contacts", "set:contacts"), ("🖼  Hero slides", "set:hero")])
     rows.insert(0, [("📣  Running lines", "set:lines")])
-    rows.append([("🖼  Site covers", "set:covers"), ("🚚  Delivery & payment", "set:methods")])
+    rows.append([("📚  Editorial collections", "ed:list"), ("🖼  Site covers", "set:covers")])
+    rows.append([("🚚  Delivery & payment", "set:methods")])
     rows.append([("👥  Staff access", "set:staff")])
     rows.append([("⬅️  Menu", "menu")])
     return kb(rows)
@@ -1705,6 +1858,25 @@ async def handle_edit_text(message: Message, state: FSMContext) -> None:
         await message.answer("Saved.\n\n" + text, reply_markup=markup)
         return
 
+    if kind == "editorial":
+        slug = data["slug"]
+        collection = next((c for c in db.list_collections() if c["slug"] == slug), None)
+        if collection:
+            db.upsert_collection(
+                slug=slug,
+                name=raw if field == "name" else collection["name"],
+                subtitle=raw if field == "subtitle" else collection.get("subtitle", ""),
+                description=raw if field == "description" else collection.get("description", ""),
+                image=collection.get("image", ""),
+                sort=collection["sort"],
+            )
+            await message.answer("Saved.\n\n" + editorial_view_kb(next(c for c in db.list_collections() if c["slug"] == slug))[0],
+                                 reply_markup=editorial_view_kb(next(c for c in db.list_collections() if c["slug"] == slug))[1])
+        else:
+            text, markup = editorial_text_kb()
+            await message.answer("That collection no longer exists.\n\n" + text, reply_markup=markup)
+        return
+
     if kind == "setting":
         if field == "currency":
             raw = raw.upper()[:3]
@@ -1928,6 +2100,23 @@ async def _apply_uploaded_photo(
         )
         await message.answer("Cover saved.")
         await render_category(message, slug)
+        return
+
+    if kind == "editorial":
+        collection = next((c for c in db.list_collections() if c["slug"] == slug), None)
+        if not collection:
+            await message.answer("Collection not found.")
+            return
+        db.upsert_collection(
+            slug=slug,
+            name=collection["name"],
+            subtitle=collection.get("subtitle", ""),
+            description=collection.get("description", ""),
+            image=url,
+            sort=collection["sort"],
+        )
+        await message.answer("Picture saved.")
+        await render_editorial(message, slug)
         return
 
     if kind == "cover":

@@ -41,11 +41,11 @@ export function logout() {
 }
 
 const BOT_CAPABILITIES = [
-  "Товары и цены: название, описание, характеристики, фото, наличие, коллекция",
-  "Коллекции: название, описание, обложка и порядок на сайте",
-  "Сайт и тексты: бренд, объявления, бегущие строки, контакты, обложки и главный экран",
-  "Заявки с сайта: приходят сообщением в бот, статус меняется одной кнопкой",
-  "Доступ для команды: вход коллег по паролю, список и отзыв — тоже из бота",
+  "Products and prices: name, description, specs, photos, stock, collection",
+  "Collections: name, blurb, cover and order on the site",
+  "Site and copy: brand, announcements, running lines, contacts, covers and hero slides",
+  "Requests from the website: they arrive as a message in the bot; change status with one tap",
+  "Team access: colleagues sign in with a password; list and revoke access from the bot too",
 ];
 
 export function adminView() {
@@ -55,24 +55,24 @@ export function adminView() {
   // Header/footer point straight at the bot when it is configured; until the
   // owner fills in `telegramAdmin` they land here, where the next step is said.
   const botButton = botUrl
-    ? `<a class="admin__btn admin__btn--primary" href="${attr(botUrl)}" target="_blank" rel="noopener">${icon("telegram")}<span>Открыть админ-бота</span></a>`
-    : `<p class="admin__help">${icon("warning")} Юзернейм бота ещё не указан на сайте: впишите его в <code>js/config.js</code> (<code>telegramAdmin: "имя_бота"</code> — без собаки) и запушьте. Тогда здесь появится кнопка прямого перехода.</p>`;
+    ? `<a class="admin__btn admin__btn--primary" href="${attr(botUrl)}" target="_blank" rel="noopener">${icon("telegram")}<span>Open the admin bot</span></a>`
+    : `<p class="admin__help">${icon("warning")} The bot username is not set on the site yet: add it to <code>js/config.js</code> (<code>telegramAdmin: "bot_name"</code> — without the @) and push. Then a direct button will appear here.</p>`;
 
   return {
-    title: "Админка в Telegram — Cocktail Embassy",
-    navTitle: "Админ-бот",
+    title: "Admin in Telegram — Cocktail Embassy",
+    navTitle: "Admin bot",
     html: `
       <div class="admin admin--panel wrap">
         <header class="admin__shell-header">
           <div class="admin__shell-brand">
             <img src="assets/brand/ce-logo-chrome.png" alt="Cocktail Embassy" class="admin__logo">
             <div>
-              <div class="admin__shell-title">Управление магазином</div>
-              <div class="admin__mode-badge">● Теперь только в Telegram</div>
+              <div class="admin__shell-title">Shop management</div>
+              <div class="admin__mode-badge">● Telegram only</div>
             </div>
           </div>
           <div class="admin__shell-actions">
-            <a href="#/" class="admin__btn admin__btn--default">В магазин</a>
+            <a href="#/" class="admin__btn admin__btn--default">Back to shop</a>
           </div>
         </header>
 
@@ -80,34 +80,34 @@ export function adminView() {
           <section class="admin__section">
             <div class="admin__card" style="margin:0">
               <div class="admin__card-head">
-                <h2 class="admin__card-title">${icon("telegram")} Админ-панель переехала в Telegram-бота</h2>
+                <h2 class="admin__card-title">${icon("telegram")} The admin panel moved to the Telegram bot</h2>
               </div>
               <div class="admin__card-body" style="display:grid;gap:14px">
                 <p class="admin__help">
-                  Веб-панели на сайте больше нет — так удобнее и безопаснее: не нужно
-                  открывать сайт и вводить пароль, всё управление одним чатом в телефоне.
-                  Откройте бота, пришлите <code>/start</code> — и дальше кнопки.
+                  There is no web panel on the site any more: everything is managed in one
+                  chat on your phone — no need to open the site and enter a password.
+                  Open the bot, send <code>/start</code>, and use the buttons from there.
                 </p>
                 <ul class="admin__help" style="margin:0;padding-left:18px;display:grid;gap:6px">
                   ${BOT_CAPABILITIES.map((line) => `<li>${esc(line)}</li>`).join("")}
                 </ul>
                 <p class="admin__help">
-                  Нужен доступ второму человеку? Он открывает бота и один раз вводит
-                  пароль из переменных сервера (<code>ADMIN_PASSWORD</code>). Владелец
-                  (<code>ADMIN_ID</code>) всегда внутри без пароля.
+                  Need access for a second person? They open the bot and enter the password
+                  from the server variables (<code>ADMIN_PASSWORD</code>) once. The owner
+                  (<code>ADMIN_ID</code>) is always allowed in without a password.
                 </p>
                 ${botButton}
                 <p class="admin__help">
-                  Чтобы правки бота появились на сайте, адрес запущенного сервера должен
-                  быть указан в <code>js/config.js</code> (<code>apiBase</code>) — как это
-                  сделать, расписано в README, раздел «The Telegram back office».
+                  For bot edits to appear on the site, the running server address must be set
+                  in <code>js/config.js</code> (<code>apiBase</code>). See the "Telegram back office"
+                  section of the README.
                 </p>
                 ${
                   hasLegacyDraft
                     ? `<div class="admin__status-line">
                          ${icon("warning")}
-                         <span>В этом браузере остались правки старой веб-панели. Они больше не редактируются здесь</span>
-                         <button type="button" class="admin__btn admin__btn--default" data-clear-legacy>Сбросить старые правки</button>
+                         <span>This browser still has drafts from the old web panel. They are no longer edited here.</span>
+                         <button type="button" class="admin__btn admin__btn--default" data-clear-legacy>Clear old drafts</button>
                        </div>`
                     : ""
                 }
@@ -120,7 +120,7 @@ export function adminView() {
       main.querySelector("[data-clear-legacy]")?.addEventListener("click", () => {
         clearLocalOverride();
         logout();
-        toast("Старые правки в браузере сброшены");
+        toast("Old drafts cleared in this browser");
         window.location.reload();
       });
     },

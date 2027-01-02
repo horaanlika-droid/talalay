@@ -221,7 +221,7 @@ const admin = await import(join(root, "js/admin.js"));
 const botScreen = admin.adminView(data);
 ok(
   "admin route points to the Telegram bot (no web panel)",
-  botScreen.html.includes("Админ-панель переехала в Telegram-бота") &&
+  botScreen.html.includes("The admin panel moved to the Telegram bot") &&
     !botScreen.html.includes("admin__login-form") &&
     !botScreen.html.includes("data-admin-tab")
 );
